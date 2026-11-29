@@ -2,9 +2,10 @@
 """Generate minimal section index MDX and the article data manifest.
 
 Article cards are discovered from the Markdown files in each section folder.
-Titles and descriptions come from article frontmatter/prose; modified dates use
-each article's latest Git committer timestamp. No article-by-article list is
-maintained here. A full Git history is required for reliable dates.
+Titles and descriptions come from article frontmatter/prose; card dates use the
+publish date when present and otherwise the latest Git committer timestamp. No
+article-by-article list is maintained here. A full Git history is required for
+reliable fallback dates.
 
 Run locally with ``python3 scripts/generate-index-pages.py``. The repository
 workflow checks out full history and refreshes the manifest when an article changes.
@@ -30,19 +31,19 @@ SECTIONS = {
         "index": "devops.mdx",
         "title": "DevOps Tutorials",
         "description": "Practical DevOps guides for infrastructure, delivery, and automation.",
-        "intro": "This section brings together practical DevOps guides for building reliable software delivery workflows. Articles are sorted by most recently updated.",
+        "intro": "This section brings together practical DevOps guides for building reliable software delivery workflows. Articles are sorted by published date, with updated date used when no publish date is available.",
     },
     "kubernetes": {
         "index": "kubernetes.mdx",
         "title": "Kubernetes Tutorials",
         "description": "Practical Kubernetes guides for learning, deploying, and operating clusters.",
-        "intro": "This section collects practical Kubernetes guides for learning how clusters run and how workloads are managed in production. Articles are sorted by most recently updated.",
+        "intro": "This section collects practical Kubernetes guides for learning how clusters run and how workloads are managed in production. Articles are sorted by published date, with updated date used when no publish date is available.",
     },
     "linux": {
         "index": "linux.mdx",
         "title": "Linux Tutorials",
         "description": "Practical Linux guides for systems, tools, and everyday administration.",
-        "intro": "This section brings together practical Linux guides for learning the command line, systems, networking, and everyday administration. Articles are sorted by most recently updated.",
+        "intro": "This section brings together practical Linux guides for learning the command line, systems, networking, and everyday administration. Articles are sorted by published date, with updated date used when no publish date is available.",
     },
 }
 
@@ -173,6 +174,7 @@ def collect_articles(section_key: str) -> list[dict[str, str]]:
         if not description:
             description = f"Read the {section_key.title()} guide: {title}."
 
+        published = frontmatter_value(rel_path, "date")
         modified = git_modified_date(rel_path)
         articles.append({
             "path": "/" + rel_path,
@@ -180,13 +182,13 @@ def collect_articles(section_key: str) -> list[dict[str, str]]:
             "description": description,
             "icon": article_icon(rel_path),
             "modifiedDate": modified,
-            "displayDate": modified,
-            "dateKind": "Updated",
+            "displayDate": published or modified,
+            "dateKind": "Published" if published else "Updated",
         })
 
-    # Newest modified first, then path for deterministic ties.
+    # Newest published/display date first, then path for deterministic ties.
     articles.sort(key=lambda item: item["path"])
-    articles.sort(key=lambda item: item["modifiedDate"], reverse=True)
+    articles.sort(key=lambda item: item["displayDate"], reverse=True)
     return articles
 
 

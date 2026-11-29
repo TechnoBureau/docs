@@ -4,7 +4,7 @@
  * Documentation.AI (Atlas template) loads this file once per full page load and then
  * swaps page content on client-side navigation, so this script:
  *   - creates article cards from the generated frontmatter manifest,
- *   - sorts them by Markdown modified date (newest first),
+ *   - sorts them by published date (falling back to last modified date), newest first,
  *   - shows five items per page with Prev / numbered / Next controls,
  *   - fetches Giscus stats for the visible cards,
  *   - re-initialises when the route changes.
@@ -64,7 +64,7 @@
   }
 
   function getDateValue(item) {
-    var raw = item.getAttribute("data-date") || "";
+    var raw = item.getAttribute("data-display-date") || item.getAttribute("data-date") || "";
     var time = Date.parse(raw);
     return isNaN(time) ? 0 : time;
   }
@@ -368,8 +368,8 @@
     createStatsProbe(item);
   }
 
-  function sortByModifiedDate(items) {
-    // Newest first. Items without a parseable date keep their relative order
+  function sortByDisplayDate(items) {
+    // Newest published/display date first. Items without a parseable date keep their relative order
     // (Array.prototype.sort is stable in modern browsers).
     return items.slice().sort(function (a, b) {
       return getDateValue(b) - getDateValue(a);
@@ -476,8 +476,8 @@
     var items = Array.prototype.slice.call(list.querySelectorAll(ITEM_SELECTOR));
     if (items.length === 0) return;
 
-    // Enforce modified-date order (newest first) in the DOM.
-    sortByModifiedDate(items).forEach(function (item) {
+    // Enforce published/display-date order (newest first) in the DOM.
+    sortByDisplayDate(items).forEach(function (item) {
       list.appendChild(item);
     });
 

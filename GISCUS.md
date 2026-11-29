@@ -58,7 +58,7 @@ All knobs live in the `CONFIG` object at the top of `scripts/giscus.js`.
 | `repoId` | `R_kgDORdh4IA` | GraphQL node id of that repository. |
 | `category` | `General` | Category for new threads and index-card discussion lookups. |
 | `categoryId` | — | Required. `DIC_…` id from the step above. |
-| `mapping` | `pathname` | One thread per documentation URL. |
+| `mapping` | `title` | Threads are matched against the rendered page title (Documentation.AI appends ` - TechnoBureau`). |
 | `strict` | `0` | Set to `1` only if existing threads contain the SHA-1 of their title. |
 | `themes.light` / `themes.dark` | `light` / `dark` | Any giscus theme name or an HTTPS URL to a custom giscus theme stylesheet. |
 | `excludedPaths` | `/`, `/README` | Paths without comments. A trailing `/*` matches every path under that prefix. |
@@ -89,9 +89,14 @@ All knobs live in the `CONFIG` object at the top of `scripts/giscus.js`.
 
 On article index pages, the pagination script creates an off-screen Giscus metadata
 widget for each visible card and reads `totalCommentCount` and `reactionCount` from
-Giscus's supported `postMessage` event. This avoids cross-origin API requests. It
-shows an em dash if metadata cannot be read and zero only when Giscus reports that
-no discussion exists; totals are never fabricated.
+Giscus's supported `postMessage` event. This avoids cross-origin API requests. The
+widget uses `mapping: specific`, so its `data-term` must match the full discussion
+title used by the article widget; Documentation.AI appends ` - TechnoBureau` to each
+article title. A title mismatch can make an existing thread appear missing. The
+script validates both numeric fields, shows an em dash if metadata cannot be read,
+and shows zero only when Giscus reports that no discussion exists; totals are never
+fabricated. `totalCommentCount` is the comment total (not replies), and
+`reactionCount` is the total reactions.
 
 The thread itself is a cross-origin iframe served by giscus, so page CSS cannot
 restyle its internals. To change colours inside the thread, point

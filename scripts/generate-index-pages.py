@@ -2,18 +2,19 @@
 """Generate minimal section index MDX and the article data manifest.
 
 Article cards are discovered from the Markdown files in each section folder.
-Titles, descriptions, publish dates, and modified dates come from each article's
-frontmatter and git history; no article-by-article list is maintained here.
+Titles and descriptions come from article frontmatter/prose; modified dates use
+each article's latest Git committer timestamp. No article-by-article list is
+maintained here. A full Git history is required for reliable dates.
 
 Run locally with ``python3 scripts/generate-index-pages.py``. The repository
-workflow also runs this script automatically when a section article changes.
+workflow checks out full history and refreshes the manifest when an article changes.
 """
 import hashlib
 import json
 import re
 import subprocess
 import sys
-from datetime import datetime
+from datetime import datetime, timezone
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -121,17 +122,20 @@ def git_modified_date(rel_path: str) -> str:
     """Return the last committed date, falling back to the file's local mtime."""
     try:
         result = subprocess.check_output(
-            ["git", "log", "-1", "--format=%ad", "--date=short", "--", f"{rel_path}.mdx"],
+            ["git", "log", "-1", "--format=%cI", "--", f"{rel_path}.mdx"],
             cwd=ROOT,
             text=True,
             stderr=subprocess.DEVNULL,
         ).strip()
         if result:
-            return result
+            # Normalize the committer timestamp to UTC so the generated date
+            # does not vary between a developer's machine and the CI runner.
+            modified = datetime.fromisoformat(result.replace("Z", "+00:00"))
+            return modified.astimezone(timezone.utc).strftime("%Y-%m-%d")
     except (subprocess.CalledProcessError, FileNotFoundError):
         pass
     path = ROOT / f"{rel_path}.mdx"
-    return datetime.fromtimestamp(path.stat().st_mtime).strftime("%Y-%m-%d") if path.exists() else "1970-01-01"
+    return datetime.fromtimestamp(path.stat().st_mtime, timezone.utc).strftime("%Y-%m-%d") if path.exists() else "1970-01-01"
 
 
 def render_index(config: dict[str, str]) -> str:
@@ -169,7 +173,6 @@ def collect_articles(section_key: str) -> list[dict[str, str]]:
         if not description:
             description = f"Read the {section_key.title()} guide: {title}."
 
-        published = frontmatter_value(rel_path, "date")
         modified = git_modified_date(rel_path)
         articles.append({
             "path": "/" + rel_path,
@@ -177,8 +180,8 @@ def collect_articles(section_key: str) -> list[dict[str, str]]:
             "description": description,
             "icon": article_icon(rel_path),
             "modifiedDate": modified,
-            "displayDate": published or modified,
-            "dateKind": "Published" if published else "Updated",
+            "displayDate": modified,
+            "dateKind": "Updated",
         })
 
     # Newest modified first, then path for deterministic ties.
@@ -188,6 +191,23 @@ def collect_articles(section_key: str) -> list[dict[str, str]]:
 
 
 def main() -> int:
+    try:
+        shallow = subprocess.check_output(
+            ["git", "rev-parse", "--is-shallow-repository"],
+            cwd=ROOT,
+            text=True,
+            stderr=subprocess.DEVNULL,
+        ).strip() == "true"
+    except (subprocess.CalledProcessError, FileNotFoundError):
+        shallow = False
+    if shallow:
+        print(
+            "Cannot derive reliable article modified dates from a shallow Git clone. "
+            "Fetch full history with `git fetch --unshallow` and retry.",
+            file=sys.stderr,
+        )
+        return 1
+
     manifest = {}
     for section_key, config in SECTIONS.items():
         (ROOT / config["index"]).write_text(render_index(config))

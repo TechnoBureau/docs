@@ -273,7 +273,10 @@
     script.setAttribute("data-category", GISCUS.category);
     script.setAttribute("data-category-id", GISCUS.categoryId);
     script.setAttribute("data-mapping", "specific");
-    script.setAttribute("data-term", title);
+    // The article widget uses Giscus's `title` mapping, which resolves against
+    // the browser title. Documentation.AI appends this site name to article
+    // titles, so `specific` must use that same full discussion title.
+    script.setAttribute("data-term", title + " - TechnoBureau");
     script.setAttribute("data-strict", GISCUS.strict);
     script.setAttribute("data-reactions-enabled", "1");
     script.setAttribute("data-emit-metadata", "1");
@@ -304,12 +307,22 @@
       if (!iframe || iframe.contentWindow !== event.source) continue;
 
       if (payload.discussion) {
-        setArticleStats(item, {
-          comments: payload.discussion.totalCommentCount || 0,
-          reactions: payload.discussion.reactionCount || 0,
-        });
+        var comments = payload.discussion.totalCommentCount;
+        var reactions = payload.discussion.reactionCount;
+        if (
+          typeof comments === "number" && isFinite(comments) && comments >= 0 &&
+          typeof reactions === "number" && isFinite(reactions) && reactions >= 0
+        ) {
+          setArticleStats(item, { comments: comments, reactions: reactions });
+        } else {
+          console.warn("[giscus] Discussion metadata is missing valid counts for:", item.getAttribute("data-title"));
+          setArticleStats(item, null);
+        }
       } else if (/discussion not found/i.test(payload.error || "")) {
         setArticleStats(item, { comments: 0, reactions: 0 });
+      } else if (payload.error) {
+        console.warn("[giscus] Stats lookup failed for:", item.getAttribute("data-title"), payload.error);
+        setArticleStats(item, null);
       }
       return;
     }

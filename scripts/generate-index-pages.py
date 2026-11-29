@@ -45,6 +45,12 @@ SECTIONS = {
         "description": "Practical Linux guides for systems, tools, and everyday administration.",
         "intro": "This section brings together practical Linux guides for learning the command line, systems, networking, and everyday administration. Articles are sorted by published date, with updated date used when no publish date is available.",
     },
+    "career": {
+        "index": "career.mdx",
+        "title": "Career Articles",
+        "description": "Practical career guidance for engineers growing in tech.",
+        "intro": "Explore practical career guidance for building skills and moving forward in technology, including interview preparation and professional development. Articles are sorted by published date, with updated date used when no publish date is available.",
+    },
 }
 
 

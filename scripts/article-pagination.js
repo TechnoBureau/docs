@@ -1,5 +1,5 @@
 /**
- * Article list pagination for TechnoBureau index pages (DevOps, Kubernetes, Linux).
+ * Article list pagination for TechnoBureau index pages (DevOps, Kubernetes, Linux, Career).
  *
  * Documentation.AI (Atlas template) loads this file once per full page load and then
  * swaps page content on client-side navigation, so this script:
@@ -9,7 +9,7 @@
  *   - fetches Giscus stats for the visible cards,
  *   - re-initialises when the route changes.
  *
- * The three index MDX files contain only their title and intro. To regenerate
+ * The section index MDX files contain only their title and intro. To regenerate
  * the manifest after changing article files, run:
  *   python3 scripts/generate-index-pages.py
  */
@@ -37,6 +37,7 @@
     "/devops": { key: "devops", title: "DevOps Tutorials" },
     "/kubernetes": { key: "kubernetes", title: "Kubernetes Tutorials" },
     "/linux": { key: "linux", title: "Linux Tutorials" },
+    "/career": { key: "career", title: "Career Articles" },
   };
   var ARTICLE_ICON_PATHS = {
     sparkles: '<path d="m12 3 1.9 5.8L20 11l-6.1 2.2L12 19l-1.9-5.8L4 11l6.1-2.2L12 3z"/><path d="m19 14 1.2 2.8L23 18l-2.8 1.2L19 22l-1.2-2.8L15 18l2.8-1.2L19 14z"/>',

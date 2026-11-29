@@ -1,210 +1,206 @@
 #!/usr/bin/env python3
-"""
-Regenerate minimal DevOps / Kubernetes / Linux index pages and the generated
-article data manifest. Index MDX keeps only its title/frontmatter and intro;
-scripts/article-pagination.js renders full-width cards from the manifest and
-paginates them client-side (5 per page by default).
+"""Generate minimal section index MDX and the article data manifest.
 
-Usage:
-    python3 scripts/generate-index-pages.py
+Article cards are discovered from the Markdown files in each section folder.
+Titles, descriptions, publish dates, and modified dates come from each article's
+frontmatter and git history; no article-by-article list is maintained here.
 
-Run this after adding, renaming, or updating articles so the index order
-matches the latest git modified dates. Card titles and full previews are drawn
-from each article's frontmatter; icon choices are varied but repeatable.
+Run locally with ``python3 scripts/generate-index-pages.py``. The repository
+workflow also runs this script automatically when a section article changes.
 """
 import hashlib
 import json
 import re
 import subprocess
 import sys
+from datetime import datetime
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
+MANIFEST_PATH = ROOT / "scripts" / "article-index-data.js"
 ICON_POOL = [
     "sparkles", "code-xml", "layers-3", "server", "cpu", "database",
     "network", "terminal", "shield-check", "workflow", "boxes", "book-open",
 ]
 
-# section -> index file, intro paragraph, [(article path, legacy icon, fallback summary)]
+# Only section-level copy belongs here; article data is discovered from the folders.
 SECTIONS = {
-    "DevOps": (
-        "devops.mdx",
-        "This section brings together practical DevOps guides for building reliable software delivery workflows. Articles are sorted by most recently updated.",
-        [
-            ("devops/bruno-the-next-evolution-of-git-friendly-api-testing-tool", "send",
-             "Explore Bruno v3's YAML-based OpenCollection format, stronger Git integration, and CI/CD-friendly API testing workflows."),
-            ("devops/introduction_about_terraform", "blocks",
-             "Learn Terraform fundamentals, Infrastructure as Code concepts, and how to define and provision infrastructure declaratively."),
-            ("devops/step_by_step_guide_about_docker_image_build", "container",
-             "Follow a practical walkthrough for creating, packaging, and managing applications with Docker images and containers."),
-        ],
-    ),
-    "Kubernetes": (
-        "kubernetes.mdx",
-        "This section collects practical Kubernetes guides for learning how clusters run and how workloads are managed in production. Articles are sorted by most recently updated.",
-        [
-            ("kubernetes/introduction_about_kubernetes_and_basics", "boxes",
-             "Understand Kubernetes core concepts, architecture, and how it manages containerized workloads across clusters."),
-            ("kubernetes/propagate_sigterm_to_k8s_pod", "activity",
-             "Learn why SIGTERM may not reach your app in a pod and how to handle graceful shutdowns correctly."),
-            ("kubernetes/redis-cluster_deployment_on_kubernetes", "database",
-             "Deploy and configure a Redis Cluster on Kubernetes for scalable, highly available in-memory data storage."),
-            ("kubernetes/snooze_ultra_minimal_webserver_which_does_nothing", "server",
-             "Use Snooze as a lightweight HTTP server for Kubernetes testing, service mesh validation, and reverse-proxy scenarios."),
-        ],
-    ),
-    "Linux": (
-        "linux.mdx",
-        "This section brings together practical Linux guides for learning the command line, systems, networking, and everyday administration. Articles are sorted by most recently updated.",
-        [
-            ("linux/booting_process_of_computer_system", "power",
-             "Learn the sequence of hardware and software steps involved in booting a computer system from power-on to operating system load."),
-            ("linux/configure_mysql_cluster_master_master_synchronization", "database",
-             "Set up MySQL master-master synchronization for high availability and distributed database writes across servers."),
-            ("linux/filesystem_overview_functionality", "hard-drive",
-             "Explore how file systems organize, store, and manage data on disks and partitions in operating systems."),
-            ("linux/how_to_disable_ipv6_on_centos", "network",
-             "Follow practical steps to disable IPv6 on CentOS when your environment requires IPv4-only networking."),
-            ("linux/how_to_mount_qcow2_image_in_linux", "disc",
-             "Mount qcow2 disk images on a Linux host to recover data, edit files, or perform maintenance without booting the VM."),
-            ("linux/introduction_about_computer_network", "globe",
-             "Get a foundation in computer networking concepts, including topology, nodes, devices, and data transmission."),
-            ("linux/linux_users_and_groups_management", "users",
-             "Manage Linux users, groups, permissions, and access control for secure multi-user systems."),
-            ("linux/mysql_high_availability_with_keepalived_and_haproxy", "shield-check",
-             "Build a highly available MySQL setup using Keepalived for failover and HAProxy for load balancing."),
-            ("linux/network_file_system_overview_and_configuration", "folder-sync",
-             "Configure and use NFS to share and access files across Linux systems over a network."),
-            ("linux/openssh_overview_and_usage", "terminal",
-             "Learn OpenSSH basics for secure remote access, authentication, and encrypted network communication."),
-            ("linux/raid_overview_and_functionalities", "layers",
-             "Understand RAID levels, redundancy, performance tradeoffs, and how storage arrays protect data."),
-            ("linux/recursive_directory_list_in_c_using_linux_system_calls", "folder-tree",
-             "Implement recursive directory traversal in C with Linux system calls for practical filesystem programming."),
-            ("linux/setup_gpgkey_for_github_commit", "key-round",
-             "Configure GPG keys to sign GitHub commits and verify the authenticity of your source code changes."),
-            ("linux/tcp_keepalive_configuration_guide", "cable",
-             "Configure TCP keepalive and load balancer timeouts to detect dead connections and improve reliability."),
-            ("linux/understanding_swap_in_linux", "cpu",
-             "Learn how Linux swap space works, when it helps, and how to size it for your workloads."),
-            ("linux/useful_commands_with_find_utility", "search",
-             "Use the Linux `find` utility to locate files and directories efficiently with practical command examples."),
-            ("linux/understanding_so_keepalive_the_definitive_guide", "shield",
-             "Understand Nginx `so_keepalive`, TCP-level keepalive behavior, and how it differs from HTTP keep-alive."),
-        ],
-    ),
-}
-
-FRONTMATTER = {
-    "DevOps": ("DevOps Tutorials", "Practical DevOps guides for infrastructure, delivery, and automation."),
-    "Kubernetes": ("Kubernetes Tutorials", "Practical Kubernetes guides for learning, deploying, and operating clusters."),
-    "Linux": ("Linux Tutorials", "Practical Linux guides for systems, tools, and everyday administration."),
+    "devops": {
+        "index": "devops.mdx",
+        "title": "DevOps Tutorials",
+        "description": "Practical DevOps guides for infrastructure, delivery, and automation.",
+        "intro": "This section brings together practical DevOps guides for building reliable software delivery workflows. Articles are sorted by most recently updated.",
+    },
+    "kubernetes": {
+        "index": "kubernetes.mdx",
+        "title": "Kubernetes Tutorials",
+        "description": "Practical Kubernetes guides for learning, deploying, and operating clusters.",
+        "intro": "This section collects practical Kubernetes guides for learning how clusters run and how workloads are managed in production. Articles are sorted by most recently updated.",
+    },
+    "linux": {
+        "index": "linux.mdx",
+        "title": "Linux Tutorials",
+        "description": "Practical Linux guides for systems, tools, and everyday administration.",
+        "intro": "This section brings together practical Linux guides for learning the command line, systems, networking, and everyday administration. Articles are sorted by most recently updated.",
+    },
 }
 
 
-def git_modified_date(rel_path: str) -> str:
-    """Last git commit date (YYYY-MM-DD) for a file; falls back to file mtime."""
-    try:
-        out = subprocess.check_output(
-            ["git", "log", "-1", "--format=%ad", "--date=short", "--", f"{rel_path}.mdx"],
-            cwd=str(ROOT), text=True,
-        ).strip()
-        if out:
-            return out
-    except (subprocess.CalledProcessError, FileNotFoundError):
-        pass
-    fp = ROOT / f"{rel_path}.mdx"
-    if fp.exists():
-        import datetime
-        return datetime.datetime.fromtimestamp(fp.stat().st_mtime).strftime("%Y-%m-%d")
-    return "1970-01-01"
+def read_frontmatter(rel_path: str) -> str:
+    path = ROOT / f"{rel_path}.mdx"
+    text = path.read_text(errors="ignore") if path.exists() else ""
+    match = re.match(r"^---\s*\n(.*?)\n---(?:\s*\n|$)", text, re.DOTALL)
+    return match.group(1) if match else ""
 
 
 def frontmatter_value(rel_path: str, key: str) -> str:
-    fp = ROOT / f"{rel_path}.mdx"
-    text = fp.read_text(errors="ignore") if fp.exists() else ""
-    match = re.match(r"^---\n(.*?)\n---", text, re.DOTALL)
+    frontmatter = read_frontmatter(rel_path)
+    match = re.search(
+        rf"^{re.escape(key)}:\s*(?:['\"](.*?)['\"]|(.*?))\s*$",
+        frontmatter,
+        re.MULTILINE,
+    )
     if not match:
         return ""
-    value = re.search(rf'^{re.escape(key)}:\s*["\']?(.*?)["\']?\s*$', match.group(1), re.MULTILINE)
-    return value.group(1).strip() if value else ""
+    return (match.group(1) or match.group(2) or "").strip()
+
+
+def plain_text(markdown: str) -> str:
+    """Convert the common Markdown inline constructs to readable card text."""
+    text = re.sub(r"!\[([^\]]*)\]\([^)]*\)", r"\1", markdown)
+    text = re.sub(r"\[([^\]]+)\]\([^)]*\)", r"\1", text)
+    text = re.sub(r"<[^>]+>", "", text)
+    text = re.sub(r"[`*_~]+", "", text)
+    text = re.sub(r"\s+", " ", text)
+    return text.strip()
+
+
+def article_excerpt(rel_path: str) -> str:
+    """Use the first prose paragraph when frontmatter has no useful summary."""
+    path = ROOT / f"{rel_path}.mdx"
+    text = path.read_text(errors="ignore") if path.exists() else ""
+    text = re.sub(r"^---\s*\n.*?\n---\s*\n", "", text, count=1, flags=re.DOTALL)
+
+    paragraphs = []
+    current = []
+    in_fence = False
+    for raw_line in text.splitlines() + [""]:
+        line = raw_line.strip()
+        if line.startswith("```") or line.startswith("~~~"):
+            in_fence = not in_fence
+            continue
+        if in_fence:
+            continue
+        if not line:
+            if current:
+                paragraphs.append(plain_text(" ".join(current)))
+                current = []
+            continue
+        # Ignore headings, components, tables, and list items as prose excerpts.
+        if line.startswith(("#", "<", "|", "- ", "* ", "+ ")) or re.match(r"^\d+[.)]\s", line):
+            continue
+        current.append(line)
+    for paragraph in paragraphs:
+        if len(paragraph) >= 40:
+            return paragraph[:420].rsplit(" ", 1)[0] if len(paragraph) > 420 else paragraph
+    return ""
 
 
 def article_title(rel_path: str) -> str:
-    return frontmatter_value(rel_path, "title") or rel_path.rsplit("/", 1)[-1].replace("_", " ").replace("-", " ").title()
+    title = frontmatter_value(rel_path, "title")
+    return title or Path(rel_path).stem.replace("_", " ").replace("-", " ").title()
 
 
 def article_icon(rel_path: str) -> str:
-    """Choose a varied, repeatable icon per article so rebuilds stay clean."""
+    """Choose a varied, stable icon per path so generation stays deterministic."""
     digest = hashlib.sha256(rel_path.encode("utf-8")).digest()
     return ICON_POOL[int.from_bytes(digest[:4], "big") % len(ICON_POOL)]
 
 
-def render_section(section: str) -> str:
-    """Keep the MDX landing page focused on its section title and intro."""
-    index_file, intro, _ = SECTIONS[section]
-    title, description = FRONTMATTER[section]
+def git_modified_date(rel_path: str) -> str:
+    """Return the last committed date, falling back to the file's local mtime."""
+    try:
+        result = subprocess.check_output(
+            ["git", "log", "-1", "--format=%ad", "--date=short", "--", f"{rel_path}.mdx"],
+            cwd=ROOT,
+            text=True,
+            stderr=subprocess.DEVNULL,
+        ).strip()
+        if result:
+            return result
+    except (subprocess.CalledProcessError, FileNotFoundError):
+        pass
+    path = ROOT / f"{rel_path}.mdx"
+    return datetime.fromtimestamp(path.stat().st_mtime).strftime("%Y-%m-%d") if path.exists() else "1970-01-01"
+
+
+def render_index(config: dict[str, str]) -> str:
     return "\n".join([
         "---",
-        f'title: "{title}"',
-        f'description: "{description}"',
+        f'title: "{config["title"]}"',
+        f'description: "{config["description"]}"',
         "hidden: true",
         "landingPage: true",
         "---",
         "",
-        intro,
+        config["intro"],
         "",
     ])
 
 
-def collect_section_articles(section: str) -> list[dict[str, str]]:
-    """Build card data from the section's MDX frontmatter and git history."""
-    _, _, curated = SECTIONS[section]
-    fallback_summaries = {path: summary for path, _, summary in curated}
+def collect_articles(section_key: str) -> list[dict[str, str]]:
+    """Scan every MDX article under a section and derive all card data."""
+    folder = ROOT / section_key
     article_paths = sorted(
-        fp.relative_to(ROOT).with_suffix("").as_posix()
-        for fp in (ROOT / section.lower()).glob("*.mdx")
+        path.relative_to(ROOT).with_suffix("").as_posix()
+        for path in folder.glob("*.mdx")
+        if path.is_file()
     )
-    entries = []
-    for path in article_paths:
-        title = article_title(path)
-        modified = git_modified_date(path)
-        summary = frontmatter_value(path, "description")
-        if len(summary) < 120:
-            summary = fallback_summaries.get(path) or (
-                f"Explore the {section} guide “{title}”, with practical concepts, "
-                "examples, and implementation details to help you apply it."
-            )
-        published = frontmatter_value(path, "date")
-        entries.append({
-            "path": "/" + path,
+    articles = []
+    for rel_path in article_paths:
+        title = article_title(rel_path)
+        description = frontmatter_value(rel_path, "description")
+        excerpt = article_excerpt(rel_path)
+
+        # Use the article's own prose to enrich missing or very short descriptions.
+        if len(description) < 140 and excerpt:
+            if not description or excerpt.casefold() not in description.casefold():
+                description = (description + " " + excerpt).strip()
+        if not description:
+            description = f"Read the {section_key.title()} guide: {title}."
+
+        published = frontmatter_value(rel_path, "date")
+        modified = git_modified_date(rel_path)
+        articles.append({
+            "path": "/" + rel_path,
             "title": title,
-            "description": summary,
-            "icon": article_icon(path),
+            "description": description,
+            "icon": article_icon(rel_path),
             "modifiedDate": modified,
             "displayDate": published or modified,
             "dateKind": "Published" if published else "Updated",
         })
-    entries.sort(key=lambda item: item["path"])
-    entries.sort(key=lambda item: item["modifiedDate"], reverse=True)
-    return entries
+
+    # Newest modified first, then path for deterministic ties.
+    articles.sort(key=lambda item: item["path"])
+    articles.sort(key=lambda item: item["modifiedDate"], reverse=True)
+    return articles
 
 
 def main() -> int:
     manifest = {}
-    for section, (index_file, _, _) in SECTIONS.items():
-        (ROOT / index_file).write_text(render_section(section))
-        manifest[section.lower()] = collect_section_articles(section)
-        print(f"wrote minimal index {index_file}")
+    for section_key, config in SECTIONS.items():
+        (ROOT / config["index"]).write_text(render_index(config))
+        manifest[section_key] = collect_articles(section_key)
+        print(f"generated {config['index']} ({len(manifest[section_key])} articles discovered)")
 
-    manifest_path = ROOT / "scripts" / "article-index-data.js"
-    manifest_path.write_text(
+    MANIFEST_PATH.write_text(
         "/* Generated by scripts/generate-index-pages.py; do not edit by hand. */\n"
         "window.TB_ARTICLE_INDEX_DATA = "
         + json.dumps(manifest, ensure_ascii=False, separators=(",", ":"))
         + ";\nwindow.dispatchEvent(new Event(\"tb:article-index-data-ready\"));\n"
     )
-    print(f"wrote {manifest_path.relative_to(ROOT)}")
+    print(f"generated {MANIFEST_PATH.relative_to(ROOT)}")
     return 0
 
 

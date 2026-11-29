@@ -25,12 +25,13 @@
   var lastPath = "";
   var currentList = null;
   var currentPage = 1;
-  var discussionCache = Object.create(null);
   var GISCUS = {
     repo: "TechnoBureau/docs",
+    repoId: "R_kgDORdh4IA",
     category: "General",
-    // The site maps each page to a discussion by its page title.
-    strict: "false",
+    categoryId: "DIC_kwDORdh4IM4DL-RS",
+    strict: "0",
+    theme: "light_protanopia",
   };
   var INDEX_SECTIONS = {
     "/devops": { key: "devops", title: "DevOps Tutorials" },
@@ -193,7 +194,21 @@
 
     feed.appendChild(heading);
     feed.appendChild(list);
-    article.appendChild(feed);
+
+    // Keep generated content in the article flow, before Atlas's update/site
+    // footer and previous/next navigation (never after the page footer).
+    var trailing = article.querySelector(
+      ":scope > .dai-page-nav, :scope > .dai-footer, :scope > footer",
+    );
+    if (!trailing) {
+      trailing = article.querySelector(".dai-page-nav, .dai-footer, footer");
+      while (trailing && trailing.parentNode !== article) trailing = trailing.parentNode;
+    }
+    if (trailing && trailing.parentNode === article) {
+      article.insertBefore(feed, trailing);
+    } else {
+      article.appendChild(feed);
+    }
     return list;
   }
 
@@ -217,43 +232,87 @@
     }).format(count);
   }
 
-  function getDiscussionStats(title) {
-    if (discussionCache[title]) return discussionCache[title];
-    var params = new URLSearchParams({
-      repo: GISCUS.repo,
-      term: title,
-      category: GISCUS.category,
-      number: "0",
-      strict: GISCUS.strict,
-      first: "1",
-    });
-    discussionCache[title] = fetch("https://giscus.app/api/discussions?" + params.toString(), {
-      method: "GET",
-      mode: "cors",
-      credentials: "omit",
-      headers: { Accept: "application/json" },
-    })
-      .then(function (response) {
-        if (response.status === 404) return { comments: 0, reactions: 0 };
-        if (!response.ok) throw new Error("Giscus metadata request failed");
-        return response.json();
-      })
-      .then(function (data) {
-        if (!data || !data.discussion) {
-          if (data && /discussion not found/i.test(data.error || "")) {
-            return { comments: 0, reactions: 0 };
-          }
-          return null;
-        }
-        return {
-          comments: data.discussion.totalCommentCount || 0,
-          reactions: data.discussion.reactionCount || 0,
-        };
-      })
-      .catch(function () {
-        return null;
-      });
-    return discussionCache[title];
+  function setArticleStats(item, stats) {
+    var commentText = item.querySelector(".tb-article-meta-comments .tb-article-meta-text");
+    var reactionText = item.querySelector(".tb-article-meta-reactions .tb-article-meta-text");
+    var commentsLink = item.querySelector(".tb-article-meta-comments");
+    var reactions = item.querySelector(".tb-article-meta-reactions");
+    if (!commentText || !reactionText) return;
+
+    var commentValue = stats ? compactCount(stats.comments) : "—";
+    var reactionValue = stats ? compactCount(stats.reactions) : "—";
+    commentText.textContent = "Comments " + commentValue;
+    reactionText.textContent = reactionValue;
+    if (commentsLink) {
+      commentsLink.setAttribute("aria-label", "Comments: " + commentValue + ". Open discussion.");
+    }
+    if (reactions) reactions.setAttribute("aria-label", "Reactions: " + reactionValue);
+    item.setAttribute("data-tb-stats-loaded", "");
+    item.removeAttribute("data-tb-stats-pending");
+    if (item.__tbStatsTimer) window.clearTimeout(item.__tbStatsTimer);
+    var probe = item.querySelector(".tb-giscus-stat-probe");
+    if (probe && probe.parentNode) probe.parentNode.removeChild(probe);
+  }
+
+  function createStatsProbe(item) {
+    if (item.getAttribute("data-tb-stats-pending") || item.getAttribute("data-tb-stats-loaded")) return;
+
+    var title = item.getAttribute("data-title") || "";
+    var mount = document.createElement("div");
+    mount.className = "tb-giscus-stat-probe giscus";
+    mount.setAttribute("aria-hidden", "true");
+    item.appendChild(mount);
+    item.setAttribute("data-tb-stats-pending", "");
+
+    var script = document.createElement("script");
+    script.src = "https://giscus.app/client.js";
+    script.async = true;
+    script.crossOrigin = "anonymous";
+    script.setAttribute("data-repo", GISCUS.repo);
+    script.setAttribute("data-repo-id", GISCUS.repoId);
+    script.setAttribute("data-category", GISCUS.category);
+    script.setAttribute("data-category-id", GISCUS.categoryId);
+    script.setAttribute("data-mapping", "specific");
+    script.setAttribute("data-term", title);
+    script.setAttribute("data-strict", GISCUS.strict);
+    script.setAttribute("data-reactions-enabled", "1");
+    script.setAttribute("data-emit-metadata", "1");
+    script.setAttribute("data-input-position", "bottom");
+    script.setAttribute("data-theme", GISCUS.theme);
+    script.setAttribute("data-lang", "en");
+    script.setAttribute("data-loading", "eager");
+    script.onerror = function () {
+      setArticleStats(item, null);
+    };
+    mount.appendChild(script);
+
+    // Fail closed if Giscus is blocked or has not emitted metadata.
+    item.__tbStatsTimer = window.setTimeout(function () {
+      if (item.getAttribute("data-tb-stats-pending")) setArticleStats(item, null);
+    }, 12000);
+  }
+
+  function handleGiscusMetadata(event) {
+    if (event.origin !== "https://giscus.app") return;
+    var payload = event.data && event.data.giscus;
+    if (!payload) return;
+
+    var items = document.querySelectorAll(ITEM_SELECTOR + '[data-tb-stats-pending]');
+    for (var i = 0; i < items.length; i += 1) {
+      var item = items[i];
+      var iframe = item.querySelector(".tb-giscus-stat-probe iframe.giscus-frame");
+      if (!iframe || iframe.contentWindow !== event.source) continue;
+
+      if (payload.discussion) {
+        setArticleStats(item, {
+          comments: payload.discussion.totalCommentCount || 0,
+          reactions: payload.discussion.reactionCount || 0,
+        });
+      } else if (/discussion not found/i.test(payload.error || "")) {
+        setArticleStats(item, { comments: 0, reactions: 0 });
+      }
+      return;
+    }
   }
 
   function createMetaValue(kind, label, value) {
@@ -293,16 +352,7 @@
 
     row.appendChild(createMetaValue("reactions", "Reactions", "…"));
     item.appendChild(row);
-
-    getDiscussionStats(title).then(function (stats) {
-      var commentValue = stats ? compactCount(stats.comments) : "—";
-      var reactionValue = stats ? compactCount(stats.reactions) : "—";
-      commentText.textContent = "Comments " + commentValue;
-      comments.setAttribute("aria-label", "Comments: " + commentValue + ". Open discussion.");
-      var reactionNode = row.querySelector(".tb-article-meta-reactions .tb-article-meta-text");
-      reactionNode.textContent = reactionValue;
-      row.querySelector(".tb-article-meta-reactions").setAttribute("aria-label", "Reactions: " + reactionValue);
-    });
+    createStatsProbe(item);
   }
 
   function sortByModifiedDate(items) {
@@ -489,6 +539,7 @@
     lastPath = normalizePath(window.location.pathname);
     patchHistory();
     observePage();
+    window.addEventListener("message", handleGiscusMetadata);
     window.addEventListener("tb:article-index-data-ready", handleNavigation);
     sync();
   }

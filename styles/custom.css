@@ -178,7 +178,20 @@
 }
 
 .dai-layout-atlas [data-tb-article-item] {
+  display: flex;
   width: 100%;
+  flex-direction: column;
+  gap: 0.85rem;
+  padding: 1.15rem;
+  border: 1px solid color-mix(in srgb, var(--brand, #7c5cff) 18%, transparent);
+  border-radius: var(--tb-radius);
+  background: color-mix(in srgb, var(--brand, #7c5cff) 3%, transparent);
+  transition: border-color 0.18s ease, background 0.18s ease;
+}
+
+.dai-layout-atlas [data-tb-article-item]:hover {
+  border-color: color-mix(in srgb, var(--brand, #7c5cff) 48%, transparent);
+  background: color-mix(in srgb, var(--brand, #7c5cff) 5%, transparent);
 }
 
 /* Pagination controls */
@@ -230,7 +243,7 @@
   margin: 0.8rem 0 0.15rem;
   padding: 0.85rem 0.25rem 0.15rem;
   border-top: 1px solid color-mix(in srgb, currentColor 14%, transparent);
-  color: var(--muted, #8b8798);
+  color: color-mix(in srgb, currentColor 78%, transparent);
   font-size: 0.875rem;
   line-height: 1.4;
 }
@@ -280,19 +293,16 @@
   align-items: flex-start;
   gap: 1rem;
   width: 100%;
-  padding: 1.25rem 1.35rem;
-  border: 1px solid color-mix(in srgb, var(--brand, #7c5cff) 18%, transparent);
-  border-radius: var(--tb-radius);
-  background: color-mix(in srgb, var(--brand, #7c5cff) 3%, transparent);
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
   color: inherit;
   text-decoration: none;
-  transition: border-color 0.18s ease, background 0.18s ease, transform 0.18s ease;
 }
 
 .dai-layout-atlas .tb-generated-card:hover {
-  border-color: color-mix(in srgb, var(--brand, #7c5cff) 52%, transparent);
-  background: color-mix(in srgb, var(--brand, #7c5cff) 6%, transparent);
-  transform: translateY(-2px);
+  text-decoration: none;
 }
 
 .dai-layout-atlas .tb-generated-card-icon {
@@ -342,9 +352,12 @@
 }
 
 @media (max-width: 640px) {
+  .dai-layout-atlas [data-tb-article-item] {
+    padding: 0.9rem;
+  }
+
   .dai-layout-atlas .tb-generated-card {
     gap: 0.8rem;
-    padding: 1rem;
   }
 
   .dai-layout-atlas .tb-generated-card-title {
@@ -354,4 +367,24 @@
   .dai-layout-atlas .tb-generated-card-description {
     font-size: 0.95rem;
   }
+}
+
+/* Invisible, eager Giscus frames emit their official discussion metadata to the parent */
+.dai-layout-atlas .tb-giscus-stat-probe {
+  position: fixed !important;
+  top: 0 !important;
+  left: -10000px !important;
+  width: 1px !important;
+  height: 1px !important;
+  overflow: hidden !important;
+  clip-path: inset(50%) !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+
+.dai-layout-atlas .tb-giscus-stat-probe iframe {
+  width: 1px !important;
+  min-width: 1px !important;
+  height: 1px !important;
+  border: 0 !important;
 }

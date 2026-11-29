@@ -87,11 +87,11 @@ All knobs live in the `CONFIG` object at the top of `scripts/giscus.js`.
 `styles/giscus.css` reuses the site tokens from `styles/custom.css`
 (`--brand`, `--heading`, `--body`, `--tb-radius`) and adapts to the `.dark` class.
 
-On article index pages, the pagination script requests each visible card's discussion
-summary from `https://giscus.app/api/discussions` using the configured repository,
-category, and title mapping. It shows an em dash when the metadata request is
-unavailable; no comment or reaction totals are fabricated. The actual discussion
-widget remains the source of truth.
+On article index pages, the pagination script creates an off-screen Giscus metadata
+widget for each visible card and reads `totalCommentCount` and `reactionCount` from
+Giscus's supported `postMessage` event. This avoids cross-origin API requests. It
+shows an em dash if metadata cannot be read and zero only when Giscus reports that
+no discussion exists; totals are never fabricated.
 
 The thread itself is a cross-origin iframe served by giscus, so page CSS cannot
 restyle its internals. To change colours inside the thread, point

@@ -656,6 +656,9 @@ type: "reference"  # or "guide", "tutorial", etc.
 - Use **Callouts** to highlight important information without breaking flow
 
 - Use **Card** components inside **Columns** for navigation grids and feature showcases
+- Keep section index MDX pages to their title, description, and intro; never maintain per-article entries in the generator or index pages. The generator discovers section MDX files and reads frontmatter/body text; a GitHub Actions workflow refreshes the manifest automatically on article pushes (run `python3 scripts/generate-index-pages.py` locally when needed). Reliable modified dates require full Git history; use `git fetch --unshallow` in a shallow clone first.
+
+- Article index cards use full descriptions, varied icons, and date/comment/reaction metadata when available from Giscus; paginate five items per page and sort newest publication date first, falling back to modified date when no publish date exists.
 
 - Use **Columns** with `<div>` wrappers for side-by-side comparisons or mixed content
 

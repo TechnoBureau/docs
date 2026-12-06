@@ -1,0 +1,19 @@
+{
+  "name": "technobureau-docs",
+  "version": "1.0.0",
+  "private": true,
+  "description": "TechnoBureau documentation, published to Fern, Mintlify and Documentation.AI from one source.",
+  "license": "MIT",
+  "scripts": {
+    "sync": "python3 scripts/sync.py",
+    "sync:check": "python3 scripts/sync.py --check",
+    "preview": "python3 scripts/preview.py --serve --port 8000",
+    "check:mdx": "node scripts/check-mdx.mjs",
+    "index": "python3 scripts/generate-index-pages.py",
+    "fern:check": "fern check",
+    "fern:dev": "fern docs dev"
+  },
+  "devDependencies": {
+    "@mdx-js/mdx": "^3.1.0"
+  }
+}

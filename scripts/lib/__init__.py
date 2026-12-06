@@ -1,0 +1,207 @@
+"""Shared helpers for the TechnoBureau documentation build.
+
+The repository publishes the same articles to three documentation platforms:
+
+* **Fern**          -- ``fern/docs.yml`` + ``fern/docs/**``
+* **Mintlify**      -- ``docs.json`` + the MDX files at the repository root
+* **Documentation.AI** -- ``documentation.json`` + the same MDX files
+
+The MDX files at the repository root are the single source of truth. The
+Fern tree and the platform configuration files are *generated* from them by
+``scripts/sync.py`` so that content is never duplicated by hand.
+"""
+
+from __future__ import annotations
+
+import re
+from pathlib import Path
+from typing import Dict, List, Tuple
+
+ROOT = Path(__file__).resolve().parent.parent.parent
+
+# ---------------------------------------------------------------------------
+# Sections
+# ---------------------------------------------------------------------------
+
+#: Ordered list of the documentation sections. The order drives the sidebar
+#: order on every platform.
+SECTIONS: List[str] = ["devops", "kubernetes", "linux", "career"]
+
+#: Human readable section titles.
+SECTION_TITLES: Dict[str, str] = {
+    "devops": "DevOps Tutorials",
+    "kubernetes": "Kubernetes Tutorials",
+    "linux": "Linux Tutorials",
+    "career": "Career Articles",
+}
+
+#: Section landing pages, relative to the repository root.
+SECTION_INDEXES: Dict[str, str] = {
+    "devops": "devops.mdx",
+    "kubernetes": "kubernetes.mdx",
+    "linux": "linux.mdx",
+    "career": "career.mdx",
+}
+
+#: Per-section copy used by the generated landing pages.
+SECTION_COPY: Dict[str, Tuple[str, str]] = {
+    "devops": (
+        "Practical DevOps guides for infrastructure, delivery, and automation.",
+        "This section brings together practical DevOps guides for building reliable "
+        "software delivery workflows. Articles are sorted by published date, with "
+        "updated date used when no publish date is available.",
+    ),
+    "kubernetes": (
+        "Practical Kubernetes guides for learning, deploying, and operating clusters.",
+        "This section collects practical Kubernetes guides for learning how clusters "
+        "run and how workloads are managed in production. Articles are sorted by "
+        "published date, with updated date used when no publish date is available.",
+    ),
+    "linux": (
+        "Practical Linux guides for systems, tools, and everyday administration.",
+        "This section brings together practical Linux guides for learning the command "
+        "line, systems, networking, and everyday administration. Articles are sorted "
+        "by published date, with updated date used when no publish date is available.",
+    ),
+    "career": (
+        "Practical career guidance for engineers growing in tech.",
+        "Explore practical career guidance for building skills and moving forward in "
+        "technology, including interview preparation and professional development. "
+        "Articles are sorted by published date, with updated date used when no publish "
+        "date is available.",
+    ),
+}
+
+#: Brand colours shared by all three platforms.
+#:
+#: The Fern shades are tuned so that the accent reaches the WCAG contrast
+#: ratio against the page background (4.5:1 in light mode, 7:1 in dark
+#: mode). Mintlify and Documentation.AI apply their own contrast handling.
+BRAND = {
+    "primary": "#16A34A",
+    "light": "#07C983",
+    "dark": "#15803D",
+    # Fern accent shades, contrast-checked against the Fern backgrounds.
+    "fern_accent_light": "#0D632D",
+    "fern_accent_dark": "#3DB268",
+    "fern_background_light": "#F7FDF9",
+    "fern_background_dark": "#07130C",
+    "fern_border_light": "#D3E8DA",
+    "fern_border_dark": "#1E3A28",
+}
+
+
+# ---------------------------------------------------------------------------
+# Frontmatter
+# ---------------------------------------------------------------------------
+
+_FRONTMATTER_RE = re.compile(r"^---\s*\n(.*?)\n---(?:\s*\n|$)", re.DOTALL)
+
+
+def split_frontmatter(text: str) -> Tuple[str, str]:
+    """Split an MDX document into its YAML frontmatter and its body.
+
+    Returns ``("", text)`` when the document has no frontmatter block.
+    """
+    match = _FRONTMATTER_RE.match(text)
+    if not match:
+        return "", text
+    return match.group(1), text[match.end():]
+
+
+def parse_frontmatter(text: str) -> Dict[str, object]:
+    """Parse the small subset of YAML frontmatter the articles use.
+
+    The articles only ever use scalar values (strings, numbers, booleans) and
+    simple block sequences, so a full YAML dependency is not required. List
+    values are returned as ``list[str]``.
+    """
+    raw, _ = split_frontmatter(text)
+    if not raw:
+        return {}
+
+    data: Dict[str, object] = {}
+    current_key: str | None = None
+    for line in raw.splitlines():
+        if not line.strip() or line.lstrip().startswith("#"):
+            continue
+        list_item = re.match(r"^\s*-\s+(.*)$", line)
+        if list_item and current_key is not None:
+            value = list_item.group(1).strip().strip("'\"")
+            existing = data.get(current_key)
+            if isinstance(existing, list):
+                existing.append(value)
+            elif existing in (None, ""):
+                data[current_key] = [value]
+            else:
+                data[current_key] = [str(existing), value]
+            continue
+        key_value = re.match(r"^([A-Za-z0-9_-]+):\s*(.*)$", line)
+        if not key_value:
+            continue
+        key, value = key_value.group(1), key_value.group(2).strip()
+        current_key = key
+        if value == "":
+            data[key] = []
+        else:
+            data[key] = value.strip("'\"")
+    return data
+
+
+def frontmatter_value(text: str, key: str, default: str = "") -> str:
+    """Return a single frontmatter value, or ``default`` when it is absent."""
+    value = parse_frontmatter(text).get(key, default)
+    if isinstance(value, list):
+        return ", ".join(str(item) for item in value)
+    return str(value)
+
+
+def build_frontmatter(fields: List[Tuple[str, object]]) -> str:
+    """Render an ordered list of ``(key, value)`` pairs as a YAML block.
+
+    Nested mappings are emitted in *block* style rather than flow style
+    (``{ a: b }``). MDX evaluates frontmatter values as JavaScript
+    expressions, and a flow mapping is not valid JavaScript -- so a block
+    mapping is what keeps the generated pages compiling.
+    """
+    lines = ["---"]
+    for key, value in fields:
+        if value is None or value == "":
+            continue
+        if isinstance(value, bool):
+            lines.append(f"{key}: {'true' if value else 'false'}")
+        elif isinstance(value, (int, float)):
+            lines.append(f"{key}: {value}")
+        elif isinstance(value, dict):
+            if not value:
+                continue
+            lines.append(f"{key}:")
+            for sub_key, sub_value in value.items():
+                lines.append(f"  {sub_key}: {yaml_scalar(sub_value)}")
+        else:
+            lines.append(f"{key}: {yaml_scalar(value)}")
+    lines.append("---")
+    return "\n".join(lines)
+
+
+def yaml_scalar(value: object) -> str:
+    """Render a single YAML scalar, quoting it when necessary."""
+    text = str(value)
+    # Quote anything that YAML would otherwise reinterpret.
+    if text == "" or re.search(r'[:#\[\]{}",\'|>&*!%@`]|^\s|\s$', text):
+        return '"' + text.replace("\\", "\\\\").replace('"', '\\"') + '"'
+    return text
+
+
+def title_to_slug(title: str) -> str:
+    """Convert a page title into a URL-safe slug."""
+    slug = re.sub(r"[^a-zA-Z0-9]+", "-", title).strip("-").lower()
+    return slug or "page"
+
+
+def section_articles(section: str) -> List[Path]:
+    """Return the article MDX files of a section, sorted by filename."""
+    folder = ROOT / section
+    if not folder.is_dir():
+        return []
+    return sorted(p for p in folder.glob("*.mdx") if p.is_file())

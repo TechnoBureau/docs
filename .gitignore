@@ -1,2 +1,10 @@
 # Materialized layout previews (scripts/dev-layout.sh, publish-layouts.yml)
 .preview/
+
+# Python bytecode
+__pycache__/
+*.py[cod]
+
+# Node dependencies
+node_modules/
+package-lock.json

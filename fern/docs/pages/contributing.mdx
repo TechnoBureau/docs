@@ -1,0 +1,130 @@
+---
+title: Contributing to these docs
+subtitle: How the TechnoBureau documentation is structured, built and published
+slug: contributing
+---
+
+These guides are published from a single Git repository to **three** documentation
+platforms at the same time:
+
+| Platform | Configuration | Content source |
+| --- | --- | --- |
+| [Fern](https://buildwithfern.com) | `fern/docs.yml` | `fern/docs/**` (generated) |
+| [Mintlify](https://mintlify.com) | `docs.json` | the MDX files at the repository root |
+| [Documentation.AI](https://documentation.ai) | `documentation.json` | the MDX files at the repository root |
+
+<Note>
+The MDX files at the repository root are the single source of truth. The Fern
+tree and the two platform configuration files are generated from them, so a
+change is never written twice.
+</Note>
+
+## Repository layout
+
+```text
+.
+├── devops/            # DevOps articles          (source of truth)
+├── kubernetes/        # Kubernetes articles      (source of truth)
+├── linux/             # Linux articles           (source of truth)
+├── career/            # Career articles          (source of truth)
+├── fern/
+│   ├── docs.yml       # Fern navigation and theme (generated)
+│   └── docs/
+│       ├── pages/     # Hand-written Fern pages
+│       └── guides/    # Generated from the root articles
+├── docs.json          # Mintlify configuration   (generated)
+├── documentation.json # Documentation.AI config  (generated)
+└── scripts/
+    ├── sync.py        # Generates the Fern tree and platform configs
+    └── lib/compat.py  # Translates components between the platforms
+```
+
+## Edit an article
+
+1. Edit the MDX file for the article at the repository root, for example
+   `linux/tcp_keepalive_configuration_guide.mdx`.
+2. Run the sync script so every platform picks the change up:
+
+   ```bash
+   python3 scripts/sync.py
+   ```
+
+3. Commit both the source file and the generated files.
+
+The sync script is idempotent, so re-running it on a clean tree changes
+nothing. To confirm the generated files are up to date without writing them:
+
+```bash
+python3 scripts/sync.py --check
+```
+
+## Preview locally
+
+<CodeBlocks>
+```bash Fern
+npm install -g fern-api
+fern docs dev
+```
+
+Runs a local preview of the Fern site with hot reload.
+</CodeBlocks>
+
+<CodeBlocks>
+```bash Mintlify
+npm install -g mintlify
+mint dev
+```
+
+Runs a local preview of the Mintlify site.
+</CodeBlocks>
+
+<CodeBlocks>
+```bash Documentation.AI
+# Connect the repository at
+# https://dashboard.documentation.ai
+# to get a hosted preview URL for every pull request.
+```
+</CodeBlocks>
+
+## Component compatibility
+
+The three platforms do not use identical component names. The articles are
+written in the Mintlify / Documentation.AI dialect, and `scripts/lib/compat.py`
+translates the components that differ when writing the Fern tree:
+
+| Written form | Fern form |
+| --- | --- |
+| `<Callout kind="info">` | `<Callout intent="info">` |
+| `<Callout kind="alert">` | `<Callout intent="warning">` |
+| `<Callout kind="danger">` | `<Callout intent="error">` |
+| `<Columns cols="2">` | `<CardGroup cols={2}>` |
+| `<CodeGroup tabs={[...]}>` | `<CodeBlocks>` |
+| `<ParamField name="x">` | `<ParamField path="x">` |
+| `<ParamField param-type="string">` | `<ParamField type="string">` |
+
+Everything else — headings, lists, tables, links, fenced code blocks and
+Mermaid diagrams — is identical across the platforms and is copied verbatim.
+
+<Note>
+Lucide icon names used by `<Card icon="...">` are mapped to their Font
+Awesome equivalents, because that is what Fern accepts.
+</Note>
+
+## Publishing
+
+Pushing to `main` publishes the Fern site through
+`.github/workflows/publish-docs.yml`. Pull requests get a Fern preview URL
+posted as a comment by `.github/workflows/preview-docs.yml`.
+
+The same push refreshes the article index data used by the Mintlify and
+Documentation.AI section landing pages, via
+`.github/workflows/regenerate-article-indexes.yml`.
+
+## Style guide
+
+- Lead with the answer, then expand.
+- Use second person for instructions.
+- Prefer a numbered procedure over a long paragraph.
+- Show the command and the expected output together.
+- Use Mermaid for diagrams instead of ASCII art.
+- Keep code examples runnable and free of real credentials.

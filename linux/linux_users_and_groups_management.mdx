@@ -345,8 +345,8 @@ sequenceDiagram
 
 ### Common useradd Options
 
-<ExpandableGroup>
-  <Expandable title="Home Directory Options" default-open="false">
+<AccordionGroup>
+  <Accordion title="Home Directory Options" defaultOpen={false}>
     <ParamField path="-d, --home" param-type="path" required="false" deprecated="false">
       Specify custom home directory path. Example: `useradd -d /custom/home username`
     </ParamField>
@@ -362,9 +362,9 @@ sequenceDiagram
     <ParamField path="-k, --skel" param-type="path" required="false" deprecated="false">
       Specify skeleton directory for template files. Default: `/etc/skel`
     </ParamField>
-  </Expandable>
+  </Accordion>
 
-  <Expandable title="Account Expiration" default-open="false">
+  <Accordion title="Account Expiration" defaultOpen={false}>
     <ParamField path="-e, --expiredate" param-type="date" required="false" deprecated="false">
       Set account expiration date (YYYY-MM-DD). Example: `useradd -e 2025-12-31 username`
     </ParamField>
@@ -372,9 +372,9 @@ sequenceDiagram
     <ParamField path="-f, --inactive" param-type="integer" required="false" deprecated="false">
       Days of inactivity before account expires. 0 = immediate, -1 = disable feature.
     </ParamField>
-  </Expandable>
+  </Accordion>
 
-  <Expandable title="UID and Group Options" default-open="false">
+  <Accordion title="UID and Group Options" defaultOpen={false}>
     <ParamField path="-u, --uid" param-type="integer" required="false" deprecated="false">
       Specify specific UID. Must be unique unless combined with `-o`.
     </ParamField>
@@ -398,9 +398,9 @@ sequenceDiagram
     <ParamField path="-o, --non-unique" param-type="flag" required="false" deprecated="false">
       Allow duplicate UID. Only valid with `-u`.
     </ParamField>
-  </Expandable>
+  </Accordion>
 
-  <Expandable title="Shell and Password" default-open="false">
+  <Accordion title="Shell and Password" defaultOpen={false}>
     <ParamField path="-s, --shell" param-type="path" required="false" deprecated="false">
       Specify login shell. Example: `useradd -s /bin/zsh username`
     </ParamField>
@@ -412,9 +412,9 @@ sequenceDiagram
     <ParamField path="-L, --lock" param-type="flag" required="false" deprecated="false">
       Lock account by prepending `!` to password.
     </ParamField>
-  </Expandable>
+  </Accordion>
 
-  <Expandable title="System Accounts" default-open="false">
+  <Accordion title="System Accounts" defaultOpen={false}>
     <ParamField path="-r, --system" param-type="flag" required="false" deprecated="false">
       Create system account. Uses SYS_UID_MIN-SYS_UID_MAX range. No aging info, no home dir by default.
     </ParamField>
@@ -422,8 +422,8 @@ sequenceDiagram
     <ParamField path="--root CHROOT_DIR" param-type="path" required="false" deprecated="false">
       Apply changes in chroot directory. Use configuration from CHROOT_DIR.
     </ParamField>
-  </Expandable>
-</ExpandableGroup>
+  </Accordion>
+</AccordionGroup>
 
 
 ### adduser Options

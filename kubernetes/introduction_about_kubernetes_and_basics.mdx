@@ -246,7 +246,15 @@ It can be confusing because different resource types support different
 selector types - 'selector' vs 'matchExpressions' vs
 'matchLabels':
 
-![](/kubernetes/general/introduction_about_kubernetes_and_basics/kubernetes_label_selector.png)
+```mermaid
+flowchart TD
+    Pods[Pods] -->|matchLabels| Selector[Label selector]
+    Deployments[Deployments] -->|matchLabels and matchExpressions| Selector
+    Jobs[Jobs] -->|matchLabels and matchExpressions| Selector
+    DaemonSets[DaemonSets] -->|matchLabels and matchExpressions| Selector
+    ReplicaSets[ReplicaSets] -->|matchLabels and matchExpressions| Selector
+    Services[Services] -->|matchLabels only| Selector
+```
 
 Newer resource types like Deployment, Job, DaemonSet, and ReplicaSet
 support both 'matchExpressions' and 'matchLabels', but only one of

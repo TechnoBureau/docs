@@ -342,8 +342,7 @@ sequenceDiagram
 
 ### Common useradd Options
 
-<AccordionGroup>
-  <Accordion title="Home Directory Options" defaultOpen={false}>
+  <Accordion title="Home Directory Options"  defaultOpen={false}>
     <ParamField path="-d, --home" type="path" required={false} deprecated={false}>
       Specify custom home directory path. Example: `useradd -d /custom/home username`
     </ParamField>
@@ -361,7 +360,7 @@ sequenceDiagram
     </ParamField>
   </Accordion>
 
-  <Accordion title="Account Expiration" defaultOpen={false}>
+  <Accordion title="Account Expiration"  defaultOpen={false}>
     <ParamField path="-e, --expiredate" type="date" required={false} deprecated={false}>
       Set account expiration date (YYYY-MM-DD). Example: `useradd -e 2025-12-31 username`
     </ParamField>
@@ -371,7 +370,7 @@ sequenceDiagram
     </ParamField>
   </Accordion>
 
-  <Accordion title="UID and Group Options" defaultOpen={false}>
+  <Accordion title="UID and Group Options"  defaultOpen={false}>
     <ParamField path="-u, --uid" type="integer" required={false} deprecated={false}>
       Specify specific UID. Must be unique unless combined with `-o`.
     </ParamField>
@@ -397,7 +396,7 @@ sequenceDiagram
     </ParamField>
   </Accordion>
 
-  <Accordion title="Shell and Password" defaultOpen={false}>
+  <Accordion title="Shell and Password"  defaultOpen={false}>
     <ParamField path="-s, --shell" type="path" required={false} deprecated={false}>
       Specify login shell. Example: `useradd -s /bin/zsh username`
     </ParamField>
@@ -411,7 +410,7 @@ sequenceDiagram
     </ParamField>
   </Accordion>
 
-  <Accordion title="System Accounts" defaultOpen={false}>
+  <Accordion title="System Accounts"  defaultOpen={false}>
     <ParamField path="-r, --system" type="flag" required={false} deprecated={false}>
       Create system account. Uses SYS_UID_MIN-SYS_UID_MAX range. No aging info, no home dir by default.
     </ParamField>
@@ -420,7 +419,6 @@ sequenceDiagram
       Apply changes in chroot directory. Use configuration from CHROOT_DIR.
     </ParamField>
   </Accordion>
-</AccordionGroup>
 
 
 ### adduser Options

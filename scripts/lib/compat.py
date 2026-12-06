@@ -1,16 +1,18 @@
 """Component-compatibility helpers.
 
-The TechnoBureau articles are authored once in a Mintlify / Documentation.AI
-flavoured MDX dialect. Fern uses a different (but overlapping) component
-library. This module rewrites the handful of components that differ so the
-same source can be published on all three platforms.
+The TechnoBureau articles are authored once, in the Documentation.AI /
+Mintlify flavoured MDX dialect that both of those platforms understand.
+Fern uses a different (but overlapping) component library. This module
+rewrites the handful of components that differ so the same source can be
+published on all three platforms.
 
 Component map
 -------------
 
-Mintlify / Documentation.AI          Fern
+Documentation.AI / Mintlify          Fern
 ------------------------------------  ----------------------------------
 <Callout kind="info">                <Callout intent="info">
+<Callout kind="note">                <Callout intent="note">
 <Callout kind="tip">                 <Callout intent="tip">
 <Callout kind="alert">               <Callout intent="warning">
 <Callout kind="danger">              <Callout intent="error">
@@ -19,11 +21,21 @@ Mintlify / Documentation.AI          Fern
 <CodeGroup tabs={["a","b"]}>         <CodeBlocks>
 <ParamField name="x">               <ParamField path="x">
 <ParamField param-type="string">    <ParamField type="string">
+<Expandable title="...">            <Accordion title="...">
+<ExpandableGroup>                   <AccordionGroup>
 <Card title icon href>               <Card title icon href>   (same)
-<Accordion title="...">              <Accordion title="...">  (same)
+<Steps> / <Step> / <Tabs> / <Tab>   (same)
 
 Both platforms accept plain Markdown for headings, lists, tables, links,
 fenced code blocks and Mermaid diagrams, so those need no translation.
+
+Why the Documentation.AI dialect?
+---------------------------------
+
+Documentation.AI and Mintlify are the two platforms that read the article
+files directly, so the shared dialect has to satisfy both. Their component
+sets overlap almost completely. Fern is the odd one out and gets the
+generated tree in ``fern/docs/guides/``.
 """
 
 from __future__ import annotations
@@ -149,11 +161,16 @@ def _replace_paramfield(match: re.Match) -> str:
 def _replace_expandable(match: re.Match) -> str:
     """<Expandable title="..."> -> <Accordion title="...">.
 
-    Mintlify has since renamed ``Expandable`` to ``Accordion``; the older
-    spelling is still accepted so that older articles keep working.
+    Documentation.AI and Mintlify spell the collapsible component
+    ``Expandable``; Fern spells it ``Accordion``. Fern also expects the
+    open-by-default flag as a JSX boolean rather than a string.
     """
     attrs = match.group(1)
-    attrs = re.sub(r"\bdefault-open\s*=\s*(?:\"[^\"]*\"|'[^']*')", "", attrs)
+    attrs = re.sub(
+        r"\bdefault-open\s*=\s*(?:\"([^\"]*)\"|'([^']*)')",
+        lambda m: f" defaultOpen={{{m.group(1) or m.group(2)}}}",
+        attrs,
+    )
     return f"<Accordion{attrs}>"
 
 
@@ -167,7 +184,7 @@ def _replace_card_icon(match: re.Match) -> str:
 
 
 def to_fern(mdx: str) -> str:
-    """Translate a Mintlify / Documentation.AI MDX document into Fern MDX.
+    """Translate a Documentation.AI / Mintlify MDX document into Fern MDX.
 
     The transformation is intentionally conservative: only the components that
     genuinely differ between the platforms are touched. Everything else --

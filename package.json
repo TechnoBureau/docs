@@ -9,6 +9,7 @@
     "sync:check": "python3 scripts/sync.py --check",
     "preview": "python3 scripts/preview.py --serve --port 8000",
     "check:mdx": "node scripts/check-mdx.mjs",
+    "check:components": "node scripts/check-components.mjs",
     "index": "python3 scripts/generate-index-pages.py",
     "fern:check": "fern check",
     "fern:dev": "fern docs dev"

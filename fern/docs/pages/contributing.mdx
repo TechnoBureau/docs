@@ -89,7 +89,7 @@ Runs a local preview of the Mintlify site.
 ## Component compatibility
 
 The three platforms do not use identical component names. The articles are
-written in the Mintlify / Documentation.AI dialect, and `scripts/lib/compat.py`
+written in the Documentation.AI / Mintlify dialect, and `scripts/lib/compat.py`
 translates the components that differ when writing the Fern tree:
 
 | Written form | Fern form |
@@ -101,6 +101,8 @@ translates the components that differ when writing the Fern tree:
 | `<CodeGroup tabs={[...]}>` | `<CodeBlocks>` |
 | `<ParamField name="x">` | `<ParamField path="x">` |
 | `<ParamField param-type="string">` | `<ParamField type="string">` |
+| `<Expandable title="...">` | `<Accordion title="...">` |
+| `<ExpandableGroup>` | `<AccordionGroup>` |
 
 Everything else — headings, lists, tables, links, fenced code blocks and
 Mermaid diagrams — is identical across the platforms and is copied verbatim.

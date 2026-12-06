@@ -75,7 +75,8 @@ mint dev
 
 ## Component compatibility
 
-The articles are written in the Mintlify / Documentation.AI dialect.
+The articles are written in the Documentation.AI / Mintlify dialect, because
+those are the two platforms that read the article files directly.
 `scripts/lib/compat.py` translates the components that differ when the Fern
 tree is generated:
 
@@ -88,9 +89,22 @@ tree is generated:
 | `<CodeGroup tabs={[...]}>` | `<CodeBlocks>` |
 | `<ParamField name="x">` | `<ParamField path="x">` |
 | `<ParamField param-type="string">` | `<ParamField type="string">` |
+| `<Expandable title="...">` | `<Accordion title="...">` |
+| `<ExpandableGroup>` | `<AccordionGroup>` |
 
 Headings, lists, tables, links, fenced code blocks and Mermaid diagrams are
 identical across the platforms and are copied verbatim.
+
+Documentation.AI has a smaller component set than Fern. Three spellings are
+rejected there, so the shared dialect avoids them:
+
+| Do not write | Write instead |
+| --- | --- |
+| `<Note>` | `<Callout kind="info">` |
+| `<Callout kind="note">` | `<Callout kind="info">` |
+| `<Accordion>` / `<AccordionGroup>` | `<Expandable>` / `<ExpandableGroup>` |
+
+`node scripts/check-components.mjs` enforces this in CI.
 
 ## Publishing
 

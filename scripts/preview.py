@@ -895,7 +895,7 @@ def build_compare_page(out_root: Path, counts: Dict[str, int]) -> None:
     <h2>What differs</h2>
     <ul>
       <li><strong>Content</strong> — identical. The articles at the repository root are the source of truth; <code>fern/docs/guides/**</code> is generated from them.</li>
-      <li><strong>Components</strong> — translated at build time. <code>&lt;Callout kind="tip"&gt;</code> becomes <code>&lt;Callout intent="tip"&gt;</code>, <code>&lt;Columns&gt;</code> becomes <code>&lt;CardGroup&gt;</code>, <code>&lt;Expandable&gt;</code> becomes <code>&lt;Accordion&gt;</code>.</li>
+      <li><strong>Components</strong> — translated at build time. <code>&lt;Callout kind="tip"&gt;</code> becomes <code>&lt;Callout intent="tip"&gt;</code>, <code>&lt;Columns&gt;</code> becomes <code>&lt;CardGroup&gt;</code>, <code>&lt;Expandable&gt;</code> becomes <code>&lt;Accordion&gt;</code>. The shared dialect is the one Documentation.AI and Mintlify both accept, since those two read the articles directly.</li>
       <li><strong>Navigation</strong> — each platform reads its own configuration: <code>fern/docs.yml</code>, <code>docs.json</code> and <code>documentation.json</code>.</li>
       <li><strong>Search &amp; AI</strong> — Fern generates <code>/llms.txt</code> and a Markdown twin per page; Documentation.AI serves its own AI assistant; Mintlify provides contextual copy and MCP actions.</li>
     </ul>

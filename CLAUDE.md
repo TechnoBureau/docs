@@ -17,9 +17,11 @@ The MDX files at the repository root are the **single source of truth**. Write
 and edit those. `python3 scripts/sync.py` regenerates the Fern tree and all
 three configuration files; never hand-edit the generated files.
 
-Write components in the **Mintlify / Documentation.AI dialect** listed below.
-`scripts/lib/compat.py` translates the components that Fern spells
-differently, so the articles need no per-platform forks:
+Write components in the **Documentation.AI / Mintlify dialect** listed below.
+Documentation.AI and Mintlify both read the article files directly, so the
+shared dialect has to satisfy both. `scripts/lib/compat.py` translates the
+components that Fern spells differently, so the articles need no per-platform
+forks:
 
 | Written form | Fern form |
 | --- | --- |
@@ -30,11 +32,28 @@ differently, so the articles need no per-platform forks:
 | `<CodeGroup tabs={[...]}>` | `<CodeBlocks>` |
 | `<ParamField name="x">` | `<ParamField path="x">` |
 | `<ParamField param-type="string">` | `<ParamField type="string">` |
+| `<Expandable title="...">` | `<Accordion title="...">` |
+| `<ExpandableGroup>` | `<AccordionGroup>` |
 
-`Columns`, `Callout`, `CodeGroup`, `Accordion` and `AccordionGroup` exist on
-both sides with the same meaning. Never write `intent=` or `CardGroup=` in a
-root article — those are Fern spellings and will not render on Mintlify or
-Documentation.AI.
+`Callout`, `Columns`, `CodeGroup`, `Card`, `CardGroup`, `Steps`, `Step`,
+`Tabs`, `Tab` and `ParamField` exist on both sides with the same meaning.
+Never write `intent=` or `CardGroup=` in a root article — those are Fern
+spellings and will not render on Mintlify or Documentation.AI.
+
+### Components the shared dialect must not use
+
+Documentation.AI has a smaller component set than Fern. These render as a
+build error there:
+
+| Do not write | Write instead | Why |
+| --- | --- | --- |
+| `<Note>` | `<Callout kind="info">` | Documentation.AI has no `Note` component |
+| `<Callout kind="note">` | `<Callout kind="info">` | `note` is not one of Documentation.AI's callout kinds |
+| `<Accordion>` / `<AccordionGroup>` | `<Expandable>` / `<ExpandableGroup>` | Documentation.AI names them Expandables |
+
+The valid Documentation.AI callout kinds are `info`, `tip`, `success`,
+`alert` and `danger`. The valid Fern intents are `info`, `note`, `tip`,
+`success`, `check`, `warning`, `error` and `launch`.
 
 Before you finish:
 
@@ -42,6 +61,7 @@ Before you finish:
 python3 scripts/sync.py            # regenerate the Fern tree and configs
 python3 scripts/sync.py --check    # confirm the generated files are current
 node scripts/check-mdx.mjs         # every page compiles as MDX
+node scripts/check-components.mjs  # every component is valid on every platform
 ```
 
 

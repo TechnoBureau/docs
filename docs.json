@@ -16,6 +16,14 @@
   "icons": {
     "library": "fontawesome"
   },
+  "fonts": {
+    "heading": {
+      "family": "Plus Jakarta Sans"
+    },
+    "body": {
+      "family": "Inter"
+    }
+  },
   "navigation": {
     "tabs": [
       {

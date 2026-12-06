@@ -356,6 +356,69 @@ body {
   height: auto;
 }
 
+/*
+ * The Fern palette on the rendered diagram.
+ *
+ * The diagram's own stylesheet lives inside the SVG, so a rule here needs
+ * `!important` to win. The colours follow the preview's light or dark
+ * mode, the way they do on the published sites.
+ */
+:root {
+  --tb-diagram-surface: #e8f4ec;
+  --tb-diagram-border: #d3e8da;
+  --tb-diagram-text: #0f172a;
+  --tb-diagram-line: #8fa79a;
+  --tb-diagram-label-bg: #f7fdf9;
+}
+
+.mermaid-block[data-mode="dark"],
+body.preview-dark {
+  --tb-diagram-surface: #0f1f16;
+  --tb-diagram-border: #1e3a28;
+  --tb-diagram-text: #f1f5f9;
+  --tb-diagram-line: #3f6b52;
+  --tb-diagram-label-bg: #07130c;
+}
+
+.mermaid-block svg .node rect,
+.mermaid-block svg .node circle,
+.mermaid-block svg .node ellipse,
+.mermaid-block svg .node polygon,
+.mermaid-block svg .node path {
+  fill: var(--tb-diagram-surface) !important;
+  stroke: var(--tb-diagram-border) !important;
+}
+
+.mermaid-block svg .cluster rect {
+  fill: var(--tb-diagram-surface) !important;
+  stroke: var(--tb-diagram-border) !important;
+}
+
+.mermaid-block svg .node .label,
+.mermaid-block svg .node .label text,
+.mermaid-block svg .label text,
+.mermaid-block svg .cluster-label text,
+.mermaid-block svg .cluster text,
+.mermaid-block svg .cluster span,
+.mermaid-block svg .edgeLabel p,
+.mermaid-block svg .flowchartTitleText {
+  fill: var(--tb-diagram-text) !important;
+  color: var(--tb-diagram-text) !important;
+}
+
+.mermaid-block svg .edgePaths .path,
+.mermaid-block svg .flowchart-link {
+  stroke: var(--tb-diagram-line) !important;
+  fill: none !important;
+}
+
+.mermaid-block svg .edgeLabel rect,
+.mermaid-block svg .edgeLabel p,
+.mermaid-block svg .labelBkg {
+  background-color: var(--tb-diagram-label-bg) !important;
+  fill: var(--tb-diagram-label-bg) !important;
+}
+
 /* When Mermaid cannot render a diagram, keep the source visible so the
    problem is obvious rather than blank. */
 .mermaid-block pre.mermaid-failed {

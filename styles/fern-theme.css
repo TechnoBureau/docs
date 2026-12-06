@@ -214,15 +214,74 @@
 /* ------------------------------------------------- Mermaid diagram skin */
 
 /*
- * Mermaid renders its own SVG, so its colours come from the Mermaid theme
- * rather than from this stylesheet. Documentation.AI switches the Mermaid
- * theme with the site theme, which is why the site has to start in light
- * mode for the diagrams to look like the Fern ones.
+ * A Mermaid diagram renders into its own SVG, with its own stylesheet
+ * inside it. Those rules are scoped to the diagram, so a page stylesheet
+ * cannot simply override them by specificity -- the diagram's own rule
+ * wins on order.
  *
- * These rules only cover the frame around a diagram, and the small number
- * of parts Mermaid renders with inline colours that do not follow the page
- * background.
+ * `!important` settles it. The rules below are written to match the
+ * selector Mermaid emits, so they replace each rule one for one.
+ *
+ * The colours follow the page: the light rules sit in `:root` and the
+ * dark ones in `.dark`, the same way the rest of this stylesheet works.
+ * A reader who switches the site to dark mode gets a dark diagram.
  */
+:root {
+  --tb-diagram-surface: #e8f4ec;
+  --tb-diagram-border: #d3e8da;
+  --tb-diagram-text: #0f172a;
+  --tb-diagram-line: #8fa79a;
+  --tb-diagram-label-bg: #f7fdf9;
+}
+
+.dark {
+  --tb-diagram-surface: #0f1f16;
+  --tb-diagram-border: #1e3a28;
+  --tb-diagram-text: #f1f5f9;
+  --tb-diagram-line: #3f6b52;
+  --tb-diagram-label-bg: #07130c;
+}
+
+.dai-layout-atlas svg .node rect,
+.dai-layout-atlas svg .node circle,
+.dai-layout-atlas svg .node ellipse,
+.dai-layout-atlas svg .node polygon,
+.dai-layout-atlas svg .node path {
+  fill: var(--tb-diagram-surface) !important;
+  stroke: var(--tb-diagram-border) !important;
+}
+
+.dai-layout-atlas svg .cluster rect {
+  fill: var(--tb-diagram-surface) !important;
+  stroke: var(--tb-diagram-border) !important;
+}
+
+.dai-layout-atlas svg .node .label,
+.dai-layout-atlas svg .node .label text,
+.dai-layout-atlas svg .label text,
+.dai-layout-atlas svg .cluster-label text,
+.dai-layout-atlas svg .cluster text,
+.dai-layout-atlas svg .cluster span,
+.dai-layout-atlas svg .edgeLabel p,
+.dai-layout-atlas svg .flowchartTitleText {
+  fill: var(--tb-diagram-text) !important;
+  color: var(--tb-diagram-text) !important;
+}
+
+.dai-layout-atlas svg .edgePaths .path,
+.dai-layout-atlas svg .flowchart-link {
+  stroke: var(--tb-diagram-line) !important;
+  fill: none !important;
+}
+
+.dai-layout-atlas svg .edgeLabel rect,
+.dai-layout-atlas svg .edgeLabel p,
+.dai-layout-atlas svg .labelBkg {
+  background-color: var(--tb-diagram-label-bg) !important;
+  fill: var(--tb-diagram-label-bg) !important;
+}
+
+/* The frame around a diagram. */
 .dai-layout-atlas figure[class*="mermaid"],
 .dai-layout-atlas .dai-mermaid,
 .dai-layout-atlas .mermaid {

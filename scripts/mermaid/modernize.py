@@ -10,20 +10,20 @@ Three changes are applied to every flowchart diagram:
    legacy form derives the subgraph id from the title, which makes the id
    unusable in edge statements. The explicit form gives every group a
    stable id.
-3. An init directive is prepended. It carries two things:
+3. An init directive is prepended. It carries the ELK layout engine,
+   because Dagre -- Mermaid's default layout engine -- routes several
+   edges around the outside of a diagram and leaves labels far from the
+   edge they describe.
 
-   * the ELK layout engine, because Dagre -- Mermaid's default layout
-     engine -- routes several edges around the outside of a diagram and
-     leaves labels far from the edge they describe;
-   * the Fern theme colours, because Mermaid otherwise takes its colours
-     from the hosting page. Carrying them in the diagram makes every
-     platform render the diagram identically, whatever theme the reader
-     has chosen.
+   The directive replaces Mermaid's whole configuration, so it is kept as
+   small as possible: only the layout engine and the Fern typeface. The
+   colours live in ``styles/fern-theme.css``, which restyles the rendered
+   SVG and therefore follows the reader's light or dark mode. Pinning the
+   colours in the directive would freeze every diagram in one mode.
 
-   The directive replaces Mermaid's whole configuration, so the colours
-   have to live inside it. The ELK part is advisory: a release without
-   the ELK renderer ignores it and falls back to Dagre, so the diagram
-   still renders -- it just keeps the previous layout.
+   The ELK part is advisory: a release without the ELK renderer ignores it
+   and falls back to Dagre, so the diagram still renders -- it just keeps
+   the previous layout.
 
 Only ``flowchart`` diagrams are touched. ``sequenceDiagram`` blocks are
 left alone: they have no layout engine to configure.
@@ -44,32 +44,25 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent.parent
 
-#: The Fern theme, expressed as Mermaid theme variables.
-#:
-#: Mermaid takes its colours from the hosting page unless the diagram says
-#: otherwise. Carrying the Fern palette in the diagram is what makes the
-#: same picture appear on Fern, Mintlify and Documentation.AI, in either
-#: colour mode.
-FERN_THEME = {
-    "background": "#F7FDF9",
-    "primaryColor": "#E8F4EC",
-    "primaryTextColor": "#0F172A",
-    "primaryBorderColor": "#D3E8DA",
-    "secondaryColor": "#D3E8DA",
-    "tertiaryColor": "#F7FDF9",
-    "clusterBkg": "#E8F4EC",
-    "clusterBorder": "#D3E8DA",
-    "lineColor": "#8FA79A",
-    "titleColor": "#0F172A",
-    "edgeLabelBackground": "#F7FDF9",
-}
+#: The Fern typeface, so a diagram label matches the body text around it.
+FERN_FONT = '"Plus Jakarta Sans", Inter, system-ui, sans-serif'
 
-#: The directive that asks Mermaid for the ELK layout engine and for the
-#: Fern colours.
+#: The directive that asks Mermaid for the ELK layout engine.
+#:
+#: Only the layout lives here. A directive replaces Mermaid's whole
+#: configuration, so anything put in it wins over the hosting page -- and
+#: the colours deliberately stay out of it. The colours are applied by
+#: ``styles/fern-theme.css`` instead, which restyles the rendered SVG and
+#: therefore follows the reader's light or dark mode. Pinning the colours
+#: here would freeze every diagram in one mode.
+#:
+#: The ELK part is advisory: a release without the ELK renderer ignores it
+#: and falls back to Dagre, so the diagram still renders -- it just keeps
+#: the previous layout.
 ELK_DIRECTIVE = "%%{init: " + json.dumps(
     {
         "theme": "base",
-        "themeVariables": FERN_THEME,
+        "fontFamily": FERN_FONT,
         "flowchart": {"defaultRenderer": "elk"},
     },
     separators=(",", ":"),

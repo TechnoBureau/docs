@@ -72,10 +72,15 @@ function extractBlocks(text) {
 }
 
 /**
- * A flowchart needs the init directive to carry the ELK layout engine and
- * the Fern colours. Without it the diagram falls back to Dagre, which lays
- * it out differently from the other platforms and takes its colours from
- * the page rather than from the Fern palette.
+ * A flowchart needs the init directive to carry the ELK layout engine.
+ * Without it the diagram falls back to Dagre, which lays it out
+ * differently from the other platforms.
+ *
+ * The directive must not carry colours. A directive replaces Mermaid's
+ * whole configuration, so a `themeVariables` block inside it would win
+ * over the page and freeze the diagram in one colour mode. The colours
+ * are applied by `styles/fern-theme.css` instead, which follows the
+ * reader's light or dark mode.
  */
 function checkDirective(block, file, index) {
   const trimmed = block.trimStart();
@@ -85,8 +90,12 @@ function checkDirective(block, file, index) {
   if (!/"defaultRenderer"\s*:\s*"elk"/.test(block)) {
     return { file, index, message: 'the init directive does not ask for the "elk" layout engine' };
   }
-  if (!/"themeVariables"/.test(block)) {
-    return { file, index, message: "the init directive carries no themeVariables" };
+  if (/"themeVariables"/.test(block)) {
+    return {
+      file,
+      index,
+      message: "the init directive carries themeVariables, which freezes the diagram in one colour mode",
+    };
   }
   return null;
 }
@@ -124,7 +133,9 @@ async function main() {
       const name = relative(ROOT, file);
 
       // Only flowcharts have a layout engine and a theme to configure.
-      const isFlowchart = /^\s*(graph|flowchart)\s/.test(blocks[i]);
+      // The init directive comes before the keyword, so the keyword is
+      // not the first thing in the block.
+      const isFlowchart = /^\s*(?:%\{init:.*?\}%%\s*)?(graph|flowchart)\s/m.test(blocks[i]);
       if (isFlowchart) {
         const problem = checkDirective(blocks[i], name, i + 1);
         if (problem) failures.push(problem);

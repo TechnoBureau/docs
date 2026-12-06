@@ -367,6 +367,12 @@ def mintlify_docs_json() -> str:
         # Fern draws its icons from Font Awesome; matching that keeps the
         # card and navigation icons identical on every platform.
         "icons": {"library": "fontawesome"},
+        # The same two typefaces the Fern site uses, so a heading reads the
+        # same on every platform.
+        "fonts": {
+            "heading": {"family": "Plus Jakarta Sans"},
+            "body": {"family": "Inter"},
+        },
         "navigation": {"tabs": tabs},
         "navbar": {"links": []},
         "contextual": {"options": ["copy", "view", "chatgpt", "claude", "mcp"]},

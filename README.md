@@ -35,6 +35,8 @@ platform configuration files, so nothing is ever written twice.
     ├── check-mdx.mjs  # Compiles every page as MDX
     ├── check-components.mjs  # Validates components per platform
     ├── check-mermaid.mjs     # Parses every Mermaid diagram
+    ├── check-config.mjs      # Validates the platform configuration
+    ├── check-fern-theme.mjs  # Checks the palette reaches the diagrams
     ├── mermaid/modernize.py   # Rewrites diagrams into the modern syntax
     ├── lib/compat.py  # Translates components between the platforms
     └── lib/__init__.py
@@ -116,7 +118,7 @@ Every flowchart in the articles starts with the same two lines:
 
 ````markdown
 ```mermaid
-%%{init: {"theme":"base","themeVariables":{...},"flowchart":{"defaultRenderer":"elk"}} }%%
+%%{init: {"theme":"base","fontFamily":"...","flowchart":{"defaultRenderer":"elk"}} }%%
 flowchart TB
     subgraph HOST["Docker Host"]
         A[Docker Daemon<br/>dockerd]
@@ -124,18 +126,25 @@ flowchart TB
 ```
 ````
 
-Four details matter, and all four are enforced by the tooling:
+Three details matter, and all three are enforced by the tooling:
 
 | Detail | Why |
 | --- | --- |
 | `defaultRenderer: "elk"` | Dagre — Mermaid's default layout engine — routes several edges around the outside of a diagram and leaves the edge labels far from the edge they describe. ELK keeps the routing inside the groups, so every platform lays the diagram out the same way. The setting is advisory: a runtime without the ELK renderer ignores it and falls back to Dagre rather than failing. |
-| `themeVariables` | Mermaid otherwise takes its colours from the hosting page, so the same diagram looked different on every platform and followed the reader's colour mode. Carrying the Fern palette in the diagram makes it identical everywhere, in either mode. |
 | `flowchart`, not `graph` | The legacy `graph` keyword silently ignores per-subgraph `direction` statements, so a diagram cannot describe its own layout. |
 | `subgraph ID["Title"]` | The legacy `subgraph "Title"` form derives the subgraph id from its title, which makes the group unusable in edge statements. The explicit form gives every group a stable id. |
 
-The init directive replaces Mermaid's whole configuration, so the theme
-variables have to live inside it — a runtime theme set from outside is
-discarded.
+**The colours are deliberately not in the directive.** A directive replaces
+Mermaid's whole configuration, so a `themeVariables` block inside it wins
+over everything else, the page included. That would freeze every diagram in
+one colour mode.
+
+So the directive carries only the layout and the typeface, and
+`styles/fern-theme.css` paints the rendered SVG. The diagram's own rules
+name the diagram by id, so the stylesheet uses `!important` to win the
+cascade, and it keeps the colours in CSS variables — light in `:root`, dark
+in `.dark`. A reader who switches the site to dark mode gets a dark
+diagram.
 
 Node labels that contain a character Mermaid treats as syntax — parentheses,
 colons, commas, or a leading `/` — must be quoted. `A["/etc/passwd"]` is
@@ -145,7 +154,8 @@ shape and the whole diagram fails to parse.
 Run the checks after editing a diagram:
 
 ```bash
-node scripts/check-mermaid.mjs       # every diagram parses and is themed
+node scripts/check-mermaid.mjs        # every diagram parses, and asks for ELK
+node scripts/check-fern-theme.mjs     # the palette reaches the diagram, in both modes
 python3 scripts/mermaid/modernize.py  # rewrite the legacy forms
 ```
 
@@ -166,11 +176,13 @@ configured to match it.
 `styles/fern-theme.css` carries the parts the theme colours do not reach:
 the navbar, the sidebar, the content card, the cards, the callouts and the
 code blocks. It uses the `dai-*` class names that Documentation.AI
-documents as its public styling surface.
+documents as its public styling surface, so a template change does not
+break the stylesheet.
 
-`scripts/fern-theme.js` pins the Mermaid theme on the published sites, so
-a reader who switches to dark mode still sees a diagram in the Fern
-palette.
+It also paints the Mermaid diagrams, in the same palette, in both colour
+modes. `scripts/fern-theme.js` sets the same palette on the Mermaid
+runtime, which covers a platform that renders a diagram before the
+stylesheet is applied.
 
 ## Site structure
 

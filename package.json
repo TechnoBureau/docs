@@ -12,6 +12,7 @@
     "check:components": "node scripts/check-components.mjs",
     "check:mermaid": "node scripts/check-mermaid.mjs",
     "check:config": "node scripts/check-config.mjs",
+    "check:theme": "node scripts/check-fern-theme.mjs",
     "mermaid:modernize": "python3 scripts/mermaid/modernize.py",
     "index": "python3 scripts/generate-index-pages.py",
     "fern:check": "fern check",

@@ -1,15 +1,15 @@
 /*
- * Force the Mermaid diagrams to use the Fern palette.
+ * Give the Mermaid diagrams the Fern palette.
  *
- * Mermaid picks its colours from the site theme, so a diagram follows the
- * page into light or dark mode. That is the right default, but it means
- * the diagrams only match the Fern site when the site is in light mode.
+ * The diagram source asks for the ELK layout engine in an init directive.
+ * A directive replaces Mermaid's whole configuration, so the colours are
+ * not in it -- they are set here, where they can follow the reader's
+ * light or dark mode.
  *
- * This script pins the Mermaid theme to the same colours the Fern site
- * uses, and re-pins it whenever the reader switches theme, so a diagram
- * looks the same whichever mode the site is in.
- *
- * The diagram source itself is left alone -- only the rendering changes.
+ * `styles/fern-theme.css` paints the same palette onto the rendered SVG
+ * and does the actual work. This script is what makes a diagram correct
+ * on a platform that renders Mermaid before the stylesheet is applied, and
+ * it is what re-themes the diagram when the reader switches mode.
  */
 
 (function () {
@@ -24,11 +24,11 @@
     primaryColor: "#E8F4EC",
     primaryTextColor: "#0F172A",
     primaryBorderColor: "#D3E8DA",
-    lineColor: "#8FA79A",
     secondaryColor: "#D3E8DA",
     tertiaryColor: "#F7FDF9",
     clusterBkg: "#E8F4EC",
     clusterBorder: "#D3E8DA",
+    lineColor: "#8FA79A",
     titleColor: "#0F172A",
     edgeLabelBackground: "#F7FDF9",
   };
@@ -38,23 +38,27 @@
     primaryColor: "#0F1F16",
     primaryTextColor: "#F1F5F9",
     primaryBorderColor: "#1E3A28",
-    lineColor: "#3F6B52",
     secondaryColor: "#14301F",
     tertiaryColor: "#07130C",
     clusterBkg: "#0F1F16",
     clusterBorder: "#1E3A28",
+    lineColor: "#3F6B52",
     titleColor: "#F1F5F9",
     edgeLabelBackground: "#07130C",
   };
 
   function isDark() {
-    // Documentation.AI marks the document root with a `dark` class; the
-    // preview and Mintlify expose the mode differently, so check the
-    // common signals in turn.
+    // The platforms mark the document root differently: Documentation.AI
+    // and Fern use a `dark` class, Mintlify exposes the mode as a data
+    // attribute. Check the common signals in turn.
     var root = document.documentElement;
     if (root.classList && root.classList.contains("dark")) return true;
     if (document.body && document.body.classList.contains("dark")) return true;
-    if (root.getAttribute && root.getAttribute("data-theme") === "dark") return true;
+
+    var attribute =
+      (root.getAttribute && (root.getAttribute("data-theme") || root.getAttribute("data-mode"))) || "";
+    if (attribute.toLowerCase() === "dark") return true;
+
     try {
       return window.matchMedia("(prefers-color-scheme: dark)").matches;
     } catch (error) {
@@ -73,13 +77,13 @@
         startOnLoad: false,
         theme: "base",
         securityLevel: "loose",
-        fontFamily: 'Inter, "Plus Jakarta Sans", system-ui, sans-serif',
+        fontFamily: '"Plus Jakarta Sans", Inter, system-ui, sans-serif',
         themeVariables: theme,
         flowchart: {
           htmlLabels: true,
           curve: "basis",
           useMaxWidth: true,
-          // Keep the ELK layout that the diagram source asks for.
+          // Keep the ELK layout the diagram source asks for.
           defaultRenderer: "elk",
         },
       });
@@ -88,17 +92,19 @@
     }
   }
 
-  // Re-apply after the page has settled: the platform renders the code
-  // block and then hands it to Mermaid, and the theme toggle may fire
-  // afterwards.
-  if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", function () {
-      apply();
-      window.setTimeout(apply, 250);
-    });
-  } else {
+  // The platform renders the code block and then hands it to Mermaid, so
+  // the theme has to be in place before the first render and again after
+  // the page has settled.
+  function schedule() {
     apply();
     window.setTimeout(apply, 250);
+    window.setTimeout(apply, 1000);
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", schedule);
+  } else {
+    schedule();
   }
 
   // A theme switch changes the page but not the rendered SVG, so the
@@ -116,5 +122,25 @@
     }
   }
 
-  window.addEventListener("tb:fern-theme-change", apply);
+  // The platforms that draw their own toggle do not change the media
+  // query, so they announce the change themselves.
+  window.addEventListener("tb:fern-theme-change", function () {
+    window.setTimeout(apply, 50);
+  });
+
+  // A class change on the root is how Documentation.AI and Fern signal a
+  // mode switch, so watch for it.
+  if (typeof window.MutationObserver === "function") {
+    try {
+      var observer = new window.MutationObserver(function () {
+        window.setTimeout(apply, 50);
+      });
+      observer.observe(document.documentElement, {
+        attributes: true,
+        attributeFilter: ["class", "data-theme", "data-mode"],
+      });
+    } catch (error) {
+      /* Watching for class changes is a bonus, not a requirement. */
+    }
+  }
 })();

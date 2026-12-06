@@ -16,7 +16,7 @@
  *   node scripts/check-config.mjs
  */
 
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -51,6 +51,20 @@ const DAI_TEXT_FONTS = new Set([
 ]);
 const DAI_CODE_FONTS = new Set([
   "JetBrains Mono", "Roboto Mono", "Source Code Pro", "Fira Code", "Geist Mono",
+]);
+
+/** The fonts Mintlify offers -- it accepts any Google Font family name. */
+const MINT_FONTS = new Set([
+  "Inter", "Roboto", "Open Sans", "Montserrat", "Poppins", "Source Sans 3",
+  "DM Sans", "Playfair Display", "Plus Jakarta Sans", "Geist", "Manrope",
+  "Lora", "Merriweather", "Nunito Sans", "Public Sans", "Raleway", "Rubik",
+  "Work Sans", "JetBrains Mono", "Roboto Mono", "Source Code Pro", "Fira Code",
+  "IBM Plex Mono", "Space Mono", "Geist Mono",
+]);
+
+/** Properties Mintlify accepts on a navigation tab. */
+const MINT_TAB = new Set([
+  "tab", "icon", "hidden", "href", "anchors", "dropdowns", "groups", "pages",
 ]);
 
 /** Properties Mintlify accepts at the top level of docs.json. */
@@ -171,7 +185,37 @@ function checkDocumentationAi() {
   for (const entry of config.customCss ?? []) {
     if (typeof entry !== "object" || !entry.src) {
       problems.push("documentation.json customCss: every entry needs a src");
+      continue;
     }
+    checkLocalAsset(entry.src, "documentation.json customCss");
+  }
+
+  for (const entry of config.scripts ?? []) {
+    const src = typeof entry === "string" ? entry : entry?.src;
+    if (!src) {
+      problems.push("documentation.json scripts: every entry needs a src");
+      continue;
+    }
+    if (typeof entry === "object") {
+      check(new Set(["src", "category"]), entry, "documentation.json scripts");
+    }
+    checkLocalAsset(src, "documentation.json scripts");
+  }
+
+  if (config.seo) {
+    check(new Set(["title", "description", "image", "noIndex"]), config.seo, "documentation.json.seo");
+  }
+}
+
+/**
+ * A local asset has to exist in the repository, otherwise the platform
+ * silently drops it at deploy time and the theme never reaches the page.
+ */
+function checkLocalAsset(src, where) {
+  if (/^https?:\/\//.test(src)) return;
+  const path = join(ROOT, src);
+  if (!existsSync(path)) {
+    problems.push(`${where}: "${src}" is not in the repository`);
   }
 }
 
@@ -213,6 +257,29 @@ function checkMintlify() {
   const themes = ["mint", "maple", "palm", "willow", "linden", "almond", "aspen", "sequoia", "luma"];
   if (config.theme && !themes.includes(config.theme)) {
     problems.push(`docs.json.theme: "${config.theme}" is not a known theme`);
+  }
+
+  if (config.fonts) {
+    check(new Set(["family", "heading", "body", "weight", "source", "format"]), config.fonts, "docs.json.fonts");
+    for (const slot of ["heading", "body"]) {
+      const family = config.fonts[slot]?.family;
+      if (family && !MINT_FONTS.has(family)) {
+        problems.push(`docs.json.fonts.${slot}.family: "${family}" is not a Google Font`);
+      }
+    }
+    if (config.fonts.family && config.fonts.heading) {
+      problems.push("docs.json.fonts: set family or heading/body, not both");
+    }
+  }
+
+  if (config.styling) {
+    check(new Set(["eyebrows", "latex", "codeblocks"]), config.styling, "docs.json.styling");
+  }
+
+  if (config.navigation?.tabs) {
+    for (const tab of config.navigation.tabs) {
+      check(MINT_TAB, tab, `docs.json tab "${tab.tab}"`);
+    }
   }
 }
 

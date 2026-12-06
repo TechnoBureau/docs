@@ -41,6 +41,9 @@ jobs:
       - name: Check the platform configuration files
         run: node scripts/check-config.mjs
 
+      - name: Check that the Fern palette reaches the diagrams
+        run: node scripts/check-fern-theme.mjs
+
       - name: Install the Mintlify CLI
         run: npm install -g mintlify@4.2.1199
 

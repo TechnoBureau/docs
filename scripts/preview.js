@@ -31,27 +31,14 @@
     var blocks = document.querySelectorAll("pre.mermaid");
     if (!blocks.length) return;
 
-    // Match the platform defaults: the ELK layout engine, the Fern palette
-    // and a readable base font. The diagrams carry the same theme in their
-    // init directive, so this only covers the parts that are set here.
+    // Match the published sites. The diagram source asks for the ELK
+    // layout engine; the colours come from the stylesheet, which is what
+    // lets a diagram follow the light or dark mode.
     window.mermaid.initialize({
       startOnLoad: false,
       theme: "base",
       securityLevel: "loose",
-      fontFamily: 'Inter, "Plus Jakarta Sans", system-ui, sans-serif',
-      themeVariables: {
-        background: "#F7FDF9",
-        primaryColor: "#E8F4EC",
-        primaryTextColor: "#0F172A",
-        primaryBorderColor: "#D3E8DA",
-        secondaryColor: "#D3E8DA",
-        tertiaryColor: "#F7FDF9",
-        clusterBkg: "#E8F4EC",
-        clusterBorder: "#D3E8DA",
-        lineColor: "#8FA79A",
-        titleColor: "#0F172A",
-        edgeLabelBackground: "#F7FDF9",
-      },
+      fontFamily: '"Plus Jakarta Sans", Inter, system-ui, sans-serif',
       flowchart: { htmlLabels: true, curve: "basis", useMaxWidth: true },
     });
 

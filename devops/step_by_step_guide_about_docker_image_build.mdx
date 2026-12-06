@@ -25,7 +25,27 @@ Docker is an open-source platform that enables the creation, deployment, and man
 ### Docker Architecture
 
 ```mermaid
-%%{init: {"flowchart": {"curve": "step"}} }%%
+%%{init: {
+  "layout": "elk",
+  "theme": "base",
+  "themeVariables": {
+    "fontFamily": "Arial, Helvetica, sans-serif",
+    "primaryColor": "#f8fafc",
+    "primaryBorderColor": "#cbd5e1",
+    "primaryTextColor": "#1e293b",
+    "lineColor": "#64748b",
+    "clusterBkg": "#ffffff",
+    "clusterBorder": "#cbd5e1",
+    "edgeLabelBackground": "#ffffff"
+  },
+  "flowchart": {
+    "curve": "step",
+    "wrappingWidth": 300,
+    "nodeSpacing": 60,
+    "rankSpacing": 70,
+    "padding": 15
+  }
+}}%%
 flowchart TB
     subgraph docker_host["Docker Host"]
         A[Docker Daemon<br/>dockerd]

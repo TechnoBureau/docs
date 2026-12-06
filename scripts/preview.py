@@ -152,10 +152,15 @@ def render_markdown(body: str) -> str:
                 diagram.append(lines[index])
                 index += 1
             index += 1
+            # The diagram source is kept in a <pre class="mermaid"> block so
+            # Mermaid.js can pick it up in the browser. The <noscript>
+            # fallback keeps the source readable without JavaScript.
+            source = html.escape("\n".join(diagram))
             out.append(
-                '<div class="mermaid-block"><pre class="mermaid">'
-                + html.escape("\n".join(diagram))
-                + "</pre></div>"
+                '<div class="mermaid-block">'
+                '<pre class="mermaid">' + source + "</pre>"
+                "<noscript><pre class=\"mermaid-source\">" + source + "</pre></noscript>"
+                "</div>"
             )
             continue
 
@@ -327,6 +332,11 @@ def _attr_text(attrs: str, name: str) -> str:
     match = re.search(rf"\b{name}\s*=\s*\{{\s*\"([^\"]*)\"\s*\}}", attrs)
     if match:
         return match.group(1)
+    # A JSX expression that is not a quoted string -- for example the
+    # numeric ``cols={3}`` that Fern uses.
+    match = re.search(rf"\b{name}\s*=\s*\{{\s*([^'\"]+?)\s*\}}", attrs)
+    if match:
+        return "{" + match.group(1) + "}"
     return ""
 
 
@@ -347,6 +357,10 @@ def _attr_bool(attrs: str, name: str) -> bool:
 
 def _attr_int(attrs: str, name: str, default: int) -> int:
     value = _attr_text(attrs, name)
+    # Fern spells numeric attributes as JSX expressions (``cols={3}``),
+    # while the shared dialect uses a plain string (``cols="3"``).
+    if value.startswith("{") and value.endswith("}"):
+        value = value[1:-1].strip()
     try:
         return int(value)
     except (TypeError, ValueError):
@@ -658,7 +672,6 @@ def build_navigation(variant: str) -> List[Dict]:
                 "pages": [
                     {"title": "Welcome", "href": "index.html"},
                     {"title": "Contributing to these docs", "href": "pages/contributing.html"},
-                    {"title": "API reference", "href": "pages/api-reference-overview.html"},
                     {"title": "Support", "href": "pages/support.html"},
                 ],
             }
@@ -738,6 +751,7 @@ def page_html(variant: str, meta: Dict[str, str], content: str, nav_html: str, d
 <title>{html.escape(title)} — {variant_info['label']} preview</title>
 <meta name="description" content="{html.escape(description, quote=True)}" />
 <link rel="stylesheet" href="{prefix}assets/preview.css" />
+<script src="https://cdn.jsdelivr.net/npm/mermaid@12/dist/mermaid.min.js"></script>
 </head>
 <body class="variant-{variant}">
 <header class="preview-bar">

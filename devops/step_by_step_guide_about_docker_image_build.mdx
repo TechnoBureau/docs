@@ -22,8 +22,9 @@ Docker is an open-source platform that enables the creation, deployment, and man
 ### Docker Architecture
 
 ```mermaid
-graph TB
-    subgraph "Docker Host"
+%%{init: {"flowchart": {"defaultRenderer": "elk"}} }%%
+flowchart TB
+    subgraph docker_host["Docker Host"]
         A[Docker Daemon<br/>dockerd]
         B[Docker CLI<br/>docker]
         C[Images<br/>Read-only templates]
@@ -31,7 +32,7 @@ graph TB
         E[Registry<br/>Image storage]
     end
 
-    subgraph "Resources"
+    subgraph resources["Resources"]
         F[Application Code]
         G[Runtime]
         H[Libraries]

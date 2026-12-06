@@ -112,6 +112,41 @@ Lucide icon names used by `<Card icon="...">` are mapped to their Font
 Awesome equivalents, because that is what Fern accepts.
 </Note>
 
+## Mermaid diagrams
+
+Every flowchart in the articles opens with the same two lines:
+
+```mermaid
+%%{init: {"flowchart": {"defaultRenderer": "elk"}} }%%
+flowchart TB
+    subgraph HOST["Docker Host"]
+        A[Docker Daemon<br/>dockerd]
+    end
+```
+
+The directive selects the ELK layout engine. Mermaid's default engine,
+Dagre, routes several edges around the outside of a diagram and leaves the
+edge labels far away from the edge they describe; ELK keeps the routing
+inside the groups, so the diagram looks the same on every platform. The
+directive is advisory — a runtime without the ELK renderer ignores it and
+falls back to the default layout rather than failing.
+
+Two more rules keep a diagram portable:
+
+- Use `flowchart`, not the legacy `graph` keyword. The legacy keyword
+  silently ignores per-subgraph `direction` statements.
+- Give every `subgraph` an explicit id and title:
+  `subgraph HOST["Docker Host"]`. The legacy `subgraph "Docker Host"` form
+  derives the id from the title, which makes the group unusable in edge
+  statements.
+
+Quote any label that contains a character Mermaid treats as syntax. A
+leading `/` starts a parallelogram shape, so `A["/etc/passwd"]` is correct
+and `A[/etc/passwd]` is not — the second one stops the diagram parsing.
+
+Run `node scripts/check-mermaid.mjs` after editing a diagram. It parses
+every diagram in the repository and reports the ones that do not compile.
+
 ## Publishing
 
 Pushing to `main` publishes the Fern site through

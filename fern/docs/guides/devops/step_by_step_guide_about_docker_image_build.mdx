@@ -18,8 +18,9 @@ Docker is an open-source platform that enables the creation, deployment, and man
 ### Docker Architecture
 
 ```mermaid
-graph TB
-    subgraph "Docker Host"
+%%{init: {"flowchart": {"defaultRenderer": "elk"}} }%%
+flowchart TB
+    subgraph docker_host["Docker Host"]
         A[Docker Daemon<br/>dockerd]
         B[Docker CLI<br/>docker]
         C[Images<br/>Read-only templates]
@@ -27,7 +28,7 @@ graph TB
         E[Registry<br/>Image storage]
     end
 
-    subgraph "Resources"
+    subgraph resources["Resources"]
         F[Application Code]
         G[Runtime]
         H[Libraries]
@@ -49,11 +50,11 @@ graph TB
 ### Key Benefits
 
 <CardGroup cols={2}>
-  <Card title="Portability" href="#" icon="circle-info" horizontal="false">
+  <Card title="Portability" href="#" icon="box" horizontal="false">
     Run consistently across dev, test, and production. Eliminates "it works on my machine" problems.
   </Card>
 
-  <Card title="Scalability" href="#" icon="circle-info" horizontal="false">
+  <Card title="Scalability" href="#" icon="arrow-trend-up" horizontal="false">
     Deploy multiple container instances quickly. Scale up or down based on demand.
   </Card>
 
@@ -61,11 +62,11 @@ graph TB
     Lightweight containers share host resources. Higher density than VMs.
   </Card>
 
-  <Card title="Isolation" href="#" icon="circle-info" horizontal="false">
+  <Card title="Isolation" href="#" icon="shield" horizontal="false">
     Applications run independently. Enhanced security and no dependency conflicts.
   </Card>
 
-  <Card title="Version Control" href="#" icon="circle-info" horizontal="false">
+  <Card title="Version Control" href="#" icon="code-commit" horizontal="false">
     Version-controlled images enable easy rollbacks and change tracking.
   </Card>
 

@@ -341,6 +341,36 @@ body {
   line-height: 1.55;
 }
 
+/* A rendered diagram replaces the source block. */
+.mermaid-block pre.mermaid-rendered {
+  display: block;
+  overflow-x: auto;
+  text-align: center;
+  font-family: inherit;
+  font-size: inherit;
+  line-height: normal;
+}
+
+.mermaid-block pre.mermaid-rendered svg {
+  max-width: 100%;
+  height: auto;
+}
+
+/* When Mermaid cannot render a diagram, keep the source visible so the
+   problem is obvious rather than blank. */
+.mermaid-block pre.mermaid-failed {
+  color: var(--tb-preview-danger, #b42318);
+  border-left: 3px solid currentColor;
+  padding-left: 10px;
+}
+
+.mermaid-block .mermaid-source {
+  margin: 0;
+  font-family: ui-monospace, "SFMono-Regular", Menlo, monospace;
+  font-size: 12.5px;
+  line-height: 1.55;
+}
+
 /* --------------------------------------------------------------- callout */
 
 .callout {

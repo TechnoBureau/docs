@@ -34,7 +34,9 @@ from lib import (  # noqa: E402
     BRAND,
     ROOT,
     SECTION_COPY,
+    SECTION_ICONS,
     SECTION_INDEXES,
+    SECTION_TABS,
     SECTION_TITLES,
     SECTIONS,
     build_frontmatter,
@@ -202,15 +204,25 @@ def fern_docs_yml() -> str:
     lines.append("layout:")
     lines.append("  searchbar-placement: header")
     lines.append("  page-width: full")
+    lines.append("  content-width: 60rem")
     lines.append("  tabs-placement: header")
+    lines.append("")
+    lines.append("theme:")
+    lines.append("  page-actions: toolbar")
+    lines.append("  footer-nav: minimal")
+    lines.append("  tabs:")
+    lines.append("    style: bubble")
+    lines.append("    alignment: center")
+    lines.append("    placement: header")
     lines.append("")
     lines.append("tabs:")
     lines.append("  home:")
-    lines.append("    display-name: Docs")
+    lines.append("    display-name: Overview")
     lines.append("    icon: fa-duotone fa-house")
-    lines.append("  API Reference:")
-    lines.append("    display-name: API Reference")
-    lines.append("    icon: fa-duotone fa-puzzle-piece")
+    for section in SECTIONS:
+        lines.append(f"  {section}:")
+        lines.append(f"    display-name: {SECTION_TABS[section]}")
+        lines.append(f"    icon: fa-duotone {SECTION_ICONS[section]}")
     lines.append("")
     lines.append("navigation:")
     lines.append("- tab: home")
@@ -223,20 +235,18 @@ def fern_docs_yml() -> str:
     lines.append("    - page: Contributing to these docs")
     lines.append("      path: docs/pages/contributing.mdx")
     lines.append("      icon: fa-duotone fa-file-lines")
-    lines.append("    - page: API reference")
-    lines.append("      path: docs/pages/api-reference-overview.mdx")
-    lines.append("      icon: fa-duotone fa-book")
     lines.append("    - page: Support")
     lines.append("      path: docs/pages/support.mdx")
     lines.append("      icon: fa-duotone fa-headset")
     lines.append("")
 
     for section in SECTIONS:
-        title = SECTION_TITLES[section]
-        lines.append(f"  - section: {title}")
+        lines.append(f"- tab: {section}")
+        lines.append("  layout:")
+        lines.append(f"  - section: {SECTION_TITLES[section]}")
         lines.append(f"    slug: {section}")
         lines.append("    contents:")
-        lines.append(f"    - page: Overview")
+        lines.append("    - page: Overview")
         lines.append(f"      path: docs/guides/{section}/index.mdx")
         lines.append("      icon: fa-duotone fa-list")
         for article in section_articles(section):
@@ -246,21 +256,6 @@ def fern_docs_yml() -> str:
             lines.append(f"    - page: {yaml_escape(name)}")
             lines.append(f"      path: docs/guides/{section}/{article.stem}.mdx")
         lines.append("")
-
-    lines.append("- tab: API Reference")
-    lines.append("  layout:")
-    lines.append("  - section: Overview")
-    lines.append("    contents:")
-    lines.append("    - page: API reference")
-    lines.append("      path: docs/pages/api-reference-overview.mdx")
-    lines.append("      icon: fa-duotone fa-book")
-    lines.append("  - api: Swagger Plant Store - OpenAPI 3.1")
-    lines.append("    slug: swagger-plant-store-open-api-3-1")
-    lines.append("    api-name: example-openapi")
-    lines.append("  - api: Plant Store AsyncAPI")
-    lines.append("    slug: plant-store-async-api")
-    lines.append("    api-name: example-asyncapi")
-    lines.append("")
     lines.append("navbar-links:")
     lines.append("- type: filled")
     lines.append("  text: Edit")
@@ -289,10 +284,6 @@ def fern_docs_yml() -> str:
     lines.append("  card-background:")
     lines.append("    light: '#ffffff'")
     lines.append("    dark: '#0F1F16'")
-    lines.append("")
-    lines.append("theme:")
-    lines.append("  page-actions: toolbar")
-    lines.append("  footer-nav: minimal")
     lines.append("")
     lines.append("logo:")
     lines.append("  dark: docs/assets/logo-dark.svg")
@@ -345,7 +336,7 @@ def mintlify_docs_json() -> str:
             pages.append(f"{section}/{article.stem}")
         tabs.append(
             {
-                "tab": SECTION_TITLES[section].replace(" Tutorials", "").replace(" Articles", ""),
+                "tab": SECTION_TABS[section],
                 "icon": section_icon(section),
                 "pages": pages,
             }
@@ -421,7 +412,7 @@ def documentation_ai_json() -> str:
             )
         tabs.append(
             {
-                "tab": SECTION_TITLES[section].replace(" Tutorials", "").replace(" Articles", ""),
+                "tab": SECTION_TABS[section],
                 "pages": pages,
                 "path": section,
                 "show-toc": False,

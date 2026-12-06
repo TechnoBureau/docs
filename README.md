@@ -32,6 +32,10 @@ platform configuration files, so nothing is ever written twice.
 └── scripts/
     ├── sync.py        # Generates the Fern tree and platform configs
     ├── preview.py     # Renders a local three-platform comparison site
+    ├── check-mdx.mjs  # Compiles every page as MDX
+    ├── check-components.mjs  # Validates components per platform
+    ├── check-mermaid.mjs     # Parses every Mermaid diagram
+    ├── mermaid/modernize.py   # Rewrites diagrams into the modern syntax
     ├── lib/compat.py  # Translates components between the platforms
     └── lib/__init__.py
 ```
@@ -105,6 +109,58 @@ rejected there, so the shared dialect avoids them:
 | `<Accordion>` / `<AccordionGroup>` | `<Expandable>` / `<ExpandableGroup>` |
 
 `node scripts/check-components.mjs` enforces this in CI.
+
+## Mermaid diagrams
+
+Every flowchart in the articles starts with the same two lines:
+
+````markdown
+```mermaid
+%%{init: {"flowchart": {"defaultRenderer": "elk"}} }%%
+flowchart TB
+    subgraph HOST["Docker Host"]
+        A[Docker Daemon<br/>dockerd]
+    end
+```
+````
+
+Three details matter, and all three are enforced by the tooling:
+
+| Detail | Why |
+| --- | --- |
+| The `%%{init: ...}%%` directive | Dagre — Mermaid's default layout engine — routes several edges around the outside of the diagram and leaves the edge labels far from the edge they describe. ELK keeps the routing inside the groups, so every platform lays the diagram out the same way. The directive is advisory: a runtime without the ELK renderer ignores it and falls back to Dagre rather than failing. |
+| `flowchart`, not `graph` | The legacy `graph` keyword silently ignores per-subgraph `direction` statements, so a diagram cannot describe its own layout. |
+| `subgraph ID["Title"]` | The legacy `subgraph "Title"` form derives the subgraph id from its title, which makes the group unusable in edge statements. The explicit form gives every group a stable id. |
+
+Node labels that contain a character Mermaid treats as syntax — parentheses,
+colons, commas, or a leading `/` — must be quoted. `A["/etc/passwd"]` is
+correct; `A[/etc/passwd]` is not, because the `/` starts a parallelogram
+shape and the whole diagram fails to parse.
+
+Run the checks after editing a diagram:
+
+```bash
+node scripts/check-mermaid.mjs     # every diagram parses
+python3 scripts/mermaid/modernize.py  # rewrite the legacy forms
+```
+
+## Site structure
+
+All three platforms group the content the same way: one tab per category,
+with the articles listed inside it.
+
+| Tab | Contents |
+| --- | --- |
+| Overview | Welcome, contributing, support |
+| DevOps | The DevOps articles |
+| Kubernetes | The Kubernetes articles |
+| Linux | The Linux articles |
+| Career | The Career articles |
+
+The Fern site renders the tab bar in the header (`theme.tabs.placement:
+header`) and gives the article body a `content-width` of `60rem` so that
+wide tables and diagrams have room. The Fern project contains only the
+TechnoBureau content — there is no sample API specification in it.
 
 ## Publishing
 

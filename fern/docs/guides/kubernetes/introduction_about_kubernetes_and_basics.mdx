@@ -24,19 +24,19 @@ Kubernetes helps you to control the resource allocation and traffic management f
     Automatically places workloads on nodes based on resource requirements and constraints.
   </Card>
 
-  <Card title="Self-Healing" href="#" icon="circle-info" horizontal="false">
+  <Card title="Self-Healing" href="#" icon="activity" horizontal="false">
     Restarts failed containers, replaces and reschedules pods when nodes die.
   </Card>
 
-  <Card title="Rollouts & Rollback" href="#" icon="circle-info" horizontal="false">
+  <Card title="Rollouts & Rollback" href="#" icon="code-commit" horizontal="false">
     Automated deployment rollouts with automatic rollback on failure.
   </Card>
 
-  <Card title="Scaling & Load Balancing" href="#" icon="circle-info" horizontal="false">
+  <Card title="Scaling & Load Balancing" href="#" icon="arrow-trend-up" horizontal="false">
     Horizontal pod scaling and automatic load distribution across pods.
   </Card>
 
-  <Card title="Environment Consistency" href="#" icon="circle-info" horizontal="false">
+  <Card title="Environment Consistency" href="#" icon="box" horizontal="false">
     Same environment across development, testing, and production.
   </Card>
 
@@ -48,7 +48,7 @@ Kubernetes helps you to control the resource allocation and traffic management f
     Components act as separate units, enabling microservices architecture.
   </Card>
 
-  <Card title="Enterprise Ready" href="#" icon="circle-info" horizontal="false">
+  <Card title="Enterprise Ready" href="#" icon="shield" horizontal="false">
     Built-in security, RBAC, secrets management, and production-grade features.
   </Card>
 </CardGroup>
@@ -56,15 +56,16 @@ Kubernetes helps you to control the resource allocation and traffic management f
 ## Kubernetes Architecture
 
 ```mermaid
-graph TB
-    subgraph "Control Plane (Master Node)"
+%%{init: {"flowchart": {"defaultRenderer": "elk"}} }%%
+flowchart TB
+    subgraph control_plane_master_node["Control Plane (Master Node)"]
         A[API Server]
         B[Controller Manager]
         C[Scheduler]
         D[etcd]
     end
 
-    subgraph "Worker Node 1"
+    subgraph worker_node_1["Worker Node 1"]
         E[kubelet]
         F[kube-proxy]
         G[Docker/Container Runtime]
@@ -72,7 +73,7 @@ graph TB
         I[Pod 2]
     end
 
-    subgraph "Worker Node 2"
+    subgraph worker_node_2["Worker Node 2"]
         J[kubelet]
         K[kube-proxy]
         L[Docker/Container Runtime]
@@ -80,7 +81,7 @@ graph TB
         N[Pod 4]
     end
 
-    subgraph "Users/Tools"
+    subgraph users_tools["Users/Tools"]
         O[kubectl]
         P[Dashboard]
         Q[CI/CD]
@@ -143,15 +144,16 @@ Worker nodes run the actual application workloads. Each node contains services t
 </ParamField>
 
 ```mermaid
-graph LR
-    subgraph "Control Plane Communication"
+%%{init: {"flowchart": {"defaultRenderer": "elk"}} }%%
+flowchart LR
+    subgraph control_plane_communication["Control Plane Communication"]
         A[kubectl] --> B[API Server]
         B <--> C[etcd]
         B <--> D[Scheduler]
         B <--> E[Controller Manager]
     end
 
-    subgraph "Worker Node"
+    subgraph worker_node["Worker Node"]
         F[kubelet] <--> B
         F --> G[Container Runtime]
         H[kube-proxy] --> I[Services]
@@ -244,6 +246,7 @@ selector types - 'selector' vs 'matchExpressions' vs
 'matchLabels':
 
 ```mermaid
+%%{init: {"flowchart": {"defaultRenderer": "elk"}} }%%
 flowchart TD
     Pods[Pods] -->|matchLabels| Selector[Label selector]
     Deployments[Deployments] -->|matchLabels and matchExpressions| Selector
@@ -289,11 +292,11 @@ spec:
     Exposes service on static port (30000-32767) on all nodes. Use for development and testing access.
   </Card>
 
-  <Card title="LoadBalancer" href="#" icon="circle-info" horizontal="false">
+  <Card title="LoadBalancer" href="#" icon="globe" horizontal="false">
     Provisions external load balancer from cloud provider. Use for production internet-facing services.
   </Card>
 
-  <Card title="ExternalName" href="#" icon="circle-info" horizontal="false">
+  <Card title="ExternalName" href="#" icon="link" horizontal="false">
     Maps service to external DNS name (CNAME). Use for accessing external services from within cluster.
   </Card>
 </CardGroup>
@@ -301,8 +304,9 @@ spec:
 ### ClusterIP - Internal Service Access
 
 ```mermaid
-graph TB
-    subgraph "Cluster"
+%%{init: {"flowchart": {"defaultRenderer": "elk"}} }%%
+flowchart TB
+    subgraph cluster["Cluster"]
         A[Client Pod] --> B[ClusterIP Service<br/>10.96.x.x:80]
         B --> C[Pod 1<br/>10.244.1.2:8080]
         B --> D[Pod 2<br/>10.244.1.3:8080]
@@ -333,12 +337,13 @@ spec:
 ### NodePort - External Access via Node IP
 
 ```mermaid
-graph TB
-    subgraph "External Client"
+%%{init: {"flowchart": {"defaultRenderer": "elk"}} }%%
+flowchart TB
+    subgraph external_client["External Client"]
         A[Client<br/>Internet]
     end
     
-    subgraph "Cluster"
+    subgraph cluster["Cluster"]
         B[Node 1<br/>203.0.113.1:30080]
         C[Node 2<br/>203.0.113.2:30080]
         D[ClusterIP<br/>10.96.x.x:80]
@@ -378,13 +383,14 @@ spec:
 ### LoadBalancer - Cloud Provider External Access
 
 ```mermaid
-graph TB
-    subgraph "External"
+%%{init: {"flowchart": {"defaultRenderer": "elk"}} }%%
+flowchart TB
+    subgraph external["External"]
         A[External Load Balancer<br/>Public IP: 203.0.113.100]
         B[Internet Clients]
     end
     
-    subgraph "Cluster"
+    subgraph cluster["Cluster"]
         C[Node 1]
         D[Node 2]
         E[ClusterIP Service]

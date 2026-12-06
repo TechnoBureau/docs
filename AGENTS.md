@@ -62,6 +62,7 @@ python3 scripts/sync.py            # regenerate the Fern tree and configs
 python3 scripts/sync.py --check    # confirm the generated files are current
 node scripts/check-mdx.mjs         # every page compiles as MDX
 node scripts/check-components.mjs  # every component is valid on every platform
+node scripts/check-mermaid.mjs     # every Mermaid diagram parses
 ```
 
 
@@ -574,7 +575,10 @@ Use Mermaid for architecture, flow, sequence, and relationship diagrams instead 
 
 Rules:
 
+- Start every flowchart with the ELK layout directive and the `flowchart` keyword. The directive is advisory: a runtime without the ELK renderer ignores it and falls back to the default layout, so nothing breaks.
 - Prefer `flowchart TD` (top-down) for most diagrams so they fit narrow/content-width layouts; use `LR` only when the diagram remains compact.
+- Give every `subgraph` an explicit id and title: `subgraph HOST["Docker Host"]`. The legacy `subgraph "Docker Host"` form derives the id from the title, which makes the group unusable in edge statements.
+- Quote any node label that contains a character Mermaid treats as syntax — parentheses, colons, slashes, and commas. `A["/etc/passwd"]`, not `A[/etc/passwd]`: an unquoted `/` starts a parallelogram shape and the diagram fails to parse.
 - Keep node labels short. Move long explanations, command examples, or parameter lists into surrounding text, tables, or callouts.
 - Split large or wide diagrams into multiple focused diagrams (for example: overview + detail, or success path + failure path) instead of one dense diagram.
 - Avoid very long single-line labels. Use `<br/>` sparingly, or split content across nodes.
@@ -584,12 +588,13 @@ Rules:
 Example of a compact flowchart:
 
 ```mermaid
+%%{init: {"flowchart": {"defaultRenderer": "elk"}} }%%
 flowchart TD
-    A[User request] --> B{Authenticated?}
-    B -->|Yes| C[Process request]
-    B -->|No| D[Return 401]
-    C --> E[Fetch data]
-    E --> F[Return response]
+    A["User request"] --> B{"Authenticated?"}
+    B -->|Yes| C["Process request"]
+    B -->|No| D["Return 401"]
+    C --> E["Fetch data"]
+    E --> F["Return response"]
 ```
 
 Example of a sequence diagram:

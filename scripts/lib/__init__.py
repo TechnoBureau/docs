@@ -43,6 +43,24 @@ SECTION_INDEXES: Dict[str, str] = {
     "career": "career.mdx",
 }
 
+#: Short tab labels used by the platforms that group content by tab.
+#: The full ``SECTION_TITLES`` wording ("... Tutorials") reads awkwardly in
+#: a tab bar, so the tabs use these names instead.
+SECTION_TABS: Dict[str, str] = {
+    "devops": "DevOps",
+    "kubernetes": "Kubernetes",
+    "linux": "Linux",
+    "career": "Career",
+}
+
+#: Icon names for the platform tab bars.
+SECTION_ICONS: Dict[str, str] = {
+    "devops": "fa-layer-group",
+    "kubernetes": "fa-cloud",
+    "linux": "fa-terminal",
+    "career": "fa-briefcase",
+}
+
 #: Per-section copy used by the generated landing pages.
 SECTION_COPY: Dict[str, Tuple[str, str]] = {
     "devops": (

@@ -20,3 +20,51 @@
 
   window.showTab = showTab;
 })();
+
+/* Mermaid rendering for the preview site. */
+(function () {
+  "use strict";
+
+  function renderDiagrams() {
+    if (typeof window.mermaid === "undefined") return;
+
+    var blocks = document.querySelectorAll("pre.mermaid");
+    if (!blocks.length) return;
+
+    // Match the platform defaults: the ELK layout engine, the same theme
+    // Fern uses, and a readable base font.
+    window.mermaid.initialize({
+      startOnLoad: false,
+      theme: "base",
+      securityLevel: "loose",
+      fontFamily: "Inter, system-ui, sans-serif",
+      flowchart: { htmlLabels: true, curve: "basis", useMaxWidth: true },
+    });
+
+    blocks.forEach(function (block, index) {
+      var source = block.textContent;
+      if (!source || !source.trim()) return;
+      var id = "mermaid-preview-" + index;
+      try {
+        window.mermaid
+          .render(id, source)
+          .then(function (result) {
+            block.innerHTML = result.svg;
+            block.classList.add("mermaid-rendered");
+          })
+          .catch(function (error) {
+            block.classList.add("mermaid-failed");
+            block.setAttribute("title", String(error && error.message ? error.message : error));
+          });
+      } catch (error) {
+        block.classList.add("mermaid-failed");
+      }
+    });
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", renderDiagrams);
+  } else {
+    renderDiagrams();
+  }
+})();

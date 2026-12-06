@@ -57,8 +57,8 @@ When a connection is idle:
 
 <Steps>
   <Step title="Kernel waits keepidle" icon="clock" titleType="p">Kernel waits `keepidle` seconds before sending any probes.</Step>
-  <Step title="Send TCP probe" icon="circle-info" titleType="p">Sends a TCP probe (packet with sequence number already acknowledged).</Step>
-  <Step title="Await ACK" icon="circle-info" titleType="p">Expects an ACK from the client; if received, the idle timer resets.</Step>
+  <Step title="Send TCP probe" icon="paper-plane" titleType="p">Sends a TCP probe (packet with sequence number already acknowledged).</Step>
+  <Step title="Await ACK" icon="check" titleType="p">Expects an ACK from the client; if received, the idle timer resets.</Step>
 </Steps>
 
 4. If ACK received → idle timer resets.
@@ -96,6 +96,7 @@ When a connection is idle:
 - Connection remains **ESTABLISHED** and healthy
 
 ```mermaid
+%%{init: {"flowchart": {"defaultRenderer": "elk"}} }%%
 flowchart TD
     A["Connection ESTABLISHED<br/>Idle starts"] --> B["Wait 300s (keepidle)"]
     B --> C["Send TCP keepalive probe"]
@@ -149,6 +150,7 @@ sequenceDiagram
 **Failure Flow:**
 
 ```mermaid
+%%{init: {"flowchart": {"defaultRenderer": "elk"}} }%%
 flowchart TD
     Start[Connection ESTABLISHED] --> Idle[Idle 300s]
     Idle --> Probe1[Probe 1]
@@ -210,6 +212,7 @@ This is the most valuable real-world case — temporary network blips, garbage c
 **Recovery Flow:**
 
 ```mermaid
+%%{init: {"flowchart": {"defaultRenderer": "elk"}} }%%
 flowchart TD
     A[ESTABLISHED + Idle] --> B[Probe 1 - No ACK]
     B --> C[Probe 2 - No ACK]

@@ -18,8 +18,9 @@ Linux/Unix operating systems have the ability to multitask in a manner similar t
 A **group** is an organizational unit tying users together for a common purpose, such as shared file permissions. Each group is associated with a Group ID (GID).
 
 ```mermaid
-graph TB
-    subgraph "User Account"
+%%{init: {"flowchart": {"defaultRenderer": "elk"}} }%%
+flowchart TB
+    subgraph user_account["User Account"]
         A[Username] --> B[UID]
         A --> C[Primary Group]
         A --> D[Supplementary Groups]
@@ -27,7 +28,7 @@ graph TB
         A --> F[Shell]
     end
 
-    subgraph "Group"
+    subgraph group["Group"]
         G[Group Name] --> H[GID]
         G --> I[Group Members]
         G --> J[Permissions]
@@ -41,11 +42,11 @@ graph TB
 ### Permission Model
 
 <CardGroup cols={3}>
-  <Card title="Read (r)" href="#" icon="circle-info" horizontal="false">
+  <Card title="Read (r)" href="#" icon="eye" horizontal="false">
     View file contents or list directory contents.
   </Card>
 
-  <Card title="Write (w)" href="#" icon="circle-info" horizontal="false">
+  <Card title="Write (w)" href="#" icon="pen-to-square" horizontal="false">
     Modify file contents or create/delete files in directory.
   </Card>
 
@@ -60,12 +61,13 @@ graph TB
 Linux stores user and group information in several key configuration files:
 
 ```mermaid
-graph LR
-    A[/etc/passwd] --> B[User Account Info]
-    C[/etc/shadow] --> D[Encrypted Passwords]
-    E[/etc/group] --> F[Group Definitions]
-    G[/etc/gshadow] --> H[Group Passwords]
-    I[/etc/login.defs] --> J[Login Policies]
+%%{init: {"flowchart": {"defaultRenderer": "elk"}} }%%
+flowchart LR
+    A["/etc/passwd"] --> B[User Account Info]
+    C["/etc/shadow"] --> D[Encrypted Passwords]
+    E["/etc/group"] --> F[Group Definitions]
+    G["/etc/gshadow"] --> H[Group Passwords]
+    I["/etc/login.defs"] --> J[Login Policies]
 
 ```
 
@@ -281,7 +283,7 @@ sequenceDiagram
 ```
 
 <Steps>
-  <Step title="Create user with useradd" icon="circle-info" titleType="h3">
+  <Step title="Create user with useradd" icon="user-plus" titleType="h3">
     Basic user creation with default settings.
 
     ```bash
@@ -293,7 +295,7 @@ sequenceDiagram
     </Callout>
   </Step>
 
-  <Step title="Create user with adduser (interactive)" icon="circle-info" titleType="h3">
+  <Step title="Create user with adduser (interactive)" icon="comment" titleType="h3">
     Interactive user creation with prompts for additional information.
 
     ```bash
@@ -308,7 +310,7 @@ sequenceDiagram
     - Home phone
   </Step>
 
-  <Step title="Verify user creation" icon="circle-info" titleType="h3">
+  <Step title="Verify user creation" icon="check" titleType="h3">
     Confirm the user was created successfully.
 
     ```bash
@@ -322,19 +324,19 @@ sequenceDiagram
 ### What Happens During User Creation
 
 <CardGroup cols={2}>
-  <Card title="Home Directory" href="#" icon="circle-info" horizontal="false">
+  <Card title="Home Directory" href="#" icon="folder" horizontal="false">
     Creates `/home/username` with skeleton files: `.bashrc`, `.bash_profile`, `.bash_logout`
   </Card>
 
-  <Card title="Mail Spool" href="#" icon="circle-info" horizontal="false">
+  <Card title="Mail Spool" href="#" icon="envelope" horizontal="false">
     Creates `/var/spool/mail/username` for user's system mail.
   </Card>
 
-  <Card title="User Group" href="#" icon="circle-info" horizontal="false">
+  <Card title="User Group" href="#" icon="users" horizontal="false">
     Creates a group with the same name as the user (User Group Scheme).
   </Card>
 
-  <Card title="Configuration Files" href="#" icon="circle-info" horizontal="false">
+  <Card title="Configuration Files" href="#" icon="file-lines" horizontal="false">
     Updates /etc/passwd, /etc/shadow, /etc/group, /etc/gshadow.
   </Card>
 </CardGroup>

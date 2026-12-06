@@ -47,28 +47,29 @@ It is an infrastructure provisioning tool where you can store your cloud infrast
 ### Terraform Architecture
 
 ```mermaid
-graph TB
-    subgraph "User Layer"
+%%{init: {"flowchart": {"defaultRenderer": "elk"}} }%%
+flowchart TB
+    subgraph user_layer["User Layer"]
         A[Terraform CLI]
         B[Configuration Files<br/>.tf files]
         C[State File<br/>terraform.tfstate]
     end
 
-    subgraph "Terraform Core"
+    subgraph terraform_core["Terraform Core"]
         D[Init]
         E[Plan]
         F[Apply]
         G[Destroy]
     end
 
-    subgraph "Providers"
+    subgraph providers["Providers"]
         H[AWS Provider]
         I[Azure Provider]
         J[GCP Provider]
         K[Kubernetes Provider]
     end
 
-    subgraph "Infrastructure"
+    subgraph infrastructure["Infrastructure"]
         L[EC2 Instances]
         M[VPC Networks]
         N[Storage Buckets]
@@ -527,7 +528,8 @@ it as any other in expressions.
 Terraform follows a four-stage lifecycle for infrastructure management:
 
 ```mermaid
-graph LR
+%%{init: {"flowchart": {"defaultRenderer": "elk"}} }%%
+flowchart LR
     A[init] --> B[plan]
     B --> C[apply]
     C --> D[destroy]
@@ -556,7 +558,7 @@ graph LR
     </Callout>
   </Step>
 
-  <Step title="terraform plan" icon="circle-info" titleType="h3">
+  <Step title="terraform plan" icon="file-lines" titleType="h3">
     Creates an execution plan showing what actions Terraform will perform.
 
     ```bash
@@ -581,7 +583,7 @@ graph LR
     </Callout>
   </Step>
 
-  <Step title="terraform apply" icon="circle-info" titleType="h3">
+  <Step title="terraform apply" icon="check" titleType="h3">
     Executes the planned changes to create, update, or delete infrastructure resources.
 
     ```bash
@@ -608,7 +610,7 @@ graph LR
     </Callout>
   </Step>
 
-  <Step title="terraform destroy" icon="circle-info" titleType="h3">
+  <Step title="terraform destroy" icon="trash" titleType="h3">
     Removes all infrastructure resources managed by the current state file.
 
     ```bash

@@ -21,7 +21,8 @@ This document covers the full stack: OS configuration, packet capture and analys
 ### Multi-Layer Connection Stack
 
 ```mermaid
-graph TD
+%%{init: {"flowchart": {"defaultRenderer": "elk"}} }%%
+flowchart TD
     Client["🖥️ Client Application"]
     LB["☁️ Cloud Load Balancer\nAWS ALB / NLB · Azure Standard LB"]
     NGINX["⚙️ NGINX Ingress Controller\nKubernetes Pod"]
@@ -83,6 +84,7 @@ sequenceDiagram
 ### With vs Without Keepalive at Load Balancer
 
 ```mermaid
+%%{init: {"flowchart": {"defaultRenderer": "elk"}} }%%
 flowchart LR
     subgraph without["❌ Without Keepalive"]
         direction TB
@@ -522,6 +524,7 @@ Applications set **only `SO_KEEPALIVE`** on the socket. The kernel applies the s
 | Python | `sock.setsockopt(socket.SOL_SOCKET, socket.SO_KEEPALIVE, 1)` |
 
 ```mermaid
+%%{init: {"flowchart": {"defaultRenderer": "elk"}} }%%
 flowchart TD
     A["App enables SO_KEEPALIVE"] --> B["OS kernel manages probes"]
     B --> C["tcp_keepalive_time\nidle wait"]
@@ -532,6 +535,7 @@ flowchart TD
 ### Kernel Probe Cycle
 
 ```mermaid
+%%{init: {"flowchart": {"defaultRenderer": "elk"}} }%%
 flowchart TD
     A["Connection idle"] --> B["Wait tcp_keepalive_time"]
     B --> C["Send keepalive probe"]

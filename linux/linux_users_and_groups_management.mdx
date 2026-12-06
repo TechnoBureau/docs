@@ -21,8 +21,9 @@ Linux/Unix operating systems have the ability to multitask in a manner similar t
 A **group** is an organizational unit tying users together for a common purpose, such as shared file permissions. Each group is associated with a Group ID (GID).
 
 ```mermaid
-graph TB
-    subgraph "User Account"
+%%{init: {"flowchart": {"defaultRenderer": "elk"}} }%%
+flowchart TB
+    subgraph user_account["User Account"]
         A[Username] --> B[UID]
         A --> C[Primary Group]
         A --> D[Supplementary Groups]
@@ -30,7 +31,7 @@ graph TB
         A --> F[Shell]
     end
 
-    subgraph "Group"
+    subgraph group["Group"]
         G[Group Name] --> H[GID]
         G --> I[Group Members]
         G --> J[Permissions]
@@ -63,12 +64,13 @@ graph TB
 Linux stores user and group information in several key configuration files:
 
 ```mermaid
-graph LR
-    A[/etc/passwd] --> B[User Account Info]
-    C[/etc/shadow] --> D[Encrypted Passwords]
-    E[/etc/group] --> F[Group Definitions]
-    G[/etc/gshadow] --> H[Group Passwords]
-    I[/etc/login.defs] --> J[Login Policies]
+%%{init: {"flowchart": {"defaultRenderer": "elk"}} }%%
+flowchart LR
+    A["/etc/passwd"] --> B[User Account Info]
+    C["/etc/shadow"] --> D[Encrypted Passwords]
+    E["/etc/group"] --> F[Group Definitions]
+    G["/etc/gshadow"] --> H[Group Passwords]
+    I["/etc/login.defs"] --> J[Login Policies]
 
 ```
 

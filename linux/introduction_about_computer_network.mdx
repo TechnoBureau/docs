@@ -43,7 +43,8 @@ A **computer network** (or data network) is a telecommunications network that al
 A **network packet** is a formatted unit of data carried by a packet-switched network. When data is formatted into packets, the bandwidth can be better shared among users compared to circuit-switched networks.
 
 ```mermaid
-graph LR
+%%{init: {"flowchart": {"defaultRenderer": "elk"}} }%%
+flowchart LR
     A[Data] --> B[Segmentation]
     B --> C[Packet 1]
     B --> D[Packet 2]
@@ -87,7 +88,8 @@ graph LR
     Here are each of the topologies split into standalone Mermaid diagrams (one per graph):
 
 ```mermaid
-graph TB
+%%{init: {"flowchart": {"defaultRenderer": "elk"}} }%%
+flowchart TB
     A1[Node1] --- A2[Node2] --- A3[Node3] --- A4[Node4]
 ```
   </Tab>
@@ -95,7 +97,8 @@ graph TB
   <Tab title="Star" icon="star">
     All nodes connected to a central hub/switch. Common in Wireless LANs and modern Ethernet. Easy to manage, hub is single point of failure.
 ```mermaid
-graph TB
+%%{init: {"flowchart": {"defaultRenderer": "elk"}} }%%
+flowchart TB
     B1[Central Hub] --- B2[Node1]
     B1 --- B3[Node2]
     B1 --- B4[Node3]
@@ -107,7 +110,8 @@ graph TB
     Each node connected to left and right neighbors. Used in FDDI. Data travels in one direction.
 
 ```mermaid
-graph TB
+%%{init: {"flowchart": {"defaultRenderer": "elk"}} }%%
+flowchart TB
     C1[Node1] --- C2[Node2]
     C2 --- C3[Node3]
     C3 --- C4[Node4]
@@ -118,7 +122,8 @@ graph TB
   <Tab title="Mesh" icon="grid">
     Nodes connected to multiple neighbors. Provides redundancy and fault tolerance. Expensive due to many connections.
 ```mermaid
-graph TB
+%%{init: {"flowchart": {"defaultRenderer": "elk"}} }%%
+flowchart TB
     D1[Node1] --- D2[Node2]
     D1 --- D3[Node3]
     D1 --- D4[Node4]
@@ -132,7 +137,8 @@ graph TB
     Hierarchical arrangement of nodes. Scalable and easy to expand. Root node failure affects entire network.
 
 ```mermaid
-graph TB
+%%{init: {"flowchart": {"defaultRenderer": "elk"}} }%%
+flowchart TB
     E1[Root] --- E2[Branch1]
     E1 --- E3[Branch2]
     E2 --- E4[Leaf1]
@@ -149,6 +155,7 @@ A **node** is a connection point, redistribution point, or communication endpoin
 ### Network Device Types
 
 ```mermaid
+%%{init: {"flowchart": {"defaultRenderer": "elk"}} }%%
 flowchart TD
     subgraph L1["Layer 1 - Physical"]
         direction LR
@@ -214,18 +221,19 @@ flowchart TD
 ## OSI Model and Device Layers
 
 ```mermaid
-graph TB
-    subgraph "Application Layers"
+%%{init: {"flowchart": {"defaultRenderer": "elk"}} }%%
+flowchart TB
+    subgraph application_layers["Application Layers"]
         A7[Layer 7 - Application]
         A6[Layer 6 - Presentation]
         A5[Layer 5 - Session]
     end
 
-    subgraph "Transport Layers"
+    subgraph transport_layers["Transport Layers"]
         A4[Layer 4 - Transport]
     end
 
-    subgraph "Network Layers"
+    subgraph network_layers["Network Layers"]
         A3[Layer 3 - Network<br/>Routers]
         A2[Layer 2 - Data Link<br/>Switches, Bridges]
         A1[Layer 1 - Physical<br/>Hubs, Repeaters, Cables]

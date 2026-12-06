@@ -1,0 +1,127 @@
+#!/usr/bin/env node
+/**
+ * Parse every Mermaid diagram in the repository.
+ *
+ * A Mermaid diagram that does not parse does not render -- the platform
+ * shows an error in place of the picture, or nothing at all. The failure is
+ * silent in review because the Markdown around it still looks fine, so the
+ * diagrams are parsed here instead.
+ *
+ * Usage:
+ *   node scripts/check-mermaid.mjs
+ */
+
+import { readFileSync, readdirSync, statSync } from "node:fs";
+import { dirname, join, relative } from "node:path";
+import { fileURLToPath } from "node:url";
+
+const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
+const SECTIONS = ["devops", "kubernetes", "linux", "career"];
+
+async function loadMermaid() {
+  // Mermaid expects a DOM. jsdom provides enough of one for the parser.
+  const { JSDOM } = await import("jsdom");
+  const dom = new JSDOM("<!DOCTYPE html><body></body>", { pretendToBeVisual: true });
+  const { window } = dom;
+
+  globalThis.window = window;
+  globalThis.document = window.document;
+  globalThis.CSSStyleSheet = class {
+    constructor() {
+      this.cssRules = [];
+    }
+    insertRule(rule) {
+      this.cssRules.push(rule);
+      return this.cssRules.length;
+    }
+    replaceSync() {}
+  };
+  Object.defineProperty(globalThis, "navigator", { value: window.navigator, configurable: true });
+  globalThis.SVGElement = window.SVGElement;
+  globalThis.HTMLElement = window.HTMLElement;
+
+  const createDOMPurify = (await import("dompurify")).default;
+  globalThis.DOMPurify = createDOMPurify(window);
+
+  const mermaid = (await import("mermaid")).default;
+  mermaid.initialize({ startOnLoad: false, securityLevel: "loose" });
+  return mermaid;
+}
+
+function collectMdxFiles(dir, acc = []) {
+  for (const entry of readdirSync(dir)) {
+    const full = join(dir, entry);
+    if (statSync(full).isDirectory()) {
+      if (entry === "fern" || entry === "node_modules" || entry.startsWith(".")) continue;
+      collectMdxFiles(full, acc);
+    } else if (entry.endsWith(".mdx")) {
+      acc.push(full);
+    }
+  }
+  return acc;
+}
+
+function extractBlocks(text) {
+  const blocks = [];
+  const re = /```mermaid\r?\n([\s\S]*?)```/g;
+  let match;
+  while ((match = re.exec(text)) !== null) {
+    blocks.push(match[1]);
+  }
+  return blocks;
+}
+
+async function main() {
+  const mermaid = await loadMermaid();
+
+  const files = [];
+  for (const section of SECTIONS) {
+    const dir = join(ROOT, section);
+    try {
+      statSync(dir);
+    } catch {
+      continue;
+    }
+    files.push(...collectMdxFiles(dir));
+  }
+  // The generated Fern pages carry the same diagrams.
+  const fernGuides = join(ROOT, "fern", "docs", "guides");
+  try {
+    statSync(fernGuides);
+    files.push(...collectMdxFiles(fernGuides));
+  } catch {
+    /* no Fern tree yet */
+  }
+
+  let checked = 0;
+  const failures = [];
+
+  for (const file of files) {
+    const text = readFileSync(file, "utf8");
+    const blocks = extractBlocks(text);
+    for (let i = 0; i < blocks.length; i++) {
+      checked += 1;
+      try {
+        await mermaid.parse(blocks[i]);
+      } catch (error) {
+        const message = String(error?.message ?? error).split("\n")[0];
+        failures.push({ file: relative(ROOT, file), index: i + 1, message });
+      }
+    }
+  }
+
+  if (failures.length > 0) {
+    for (const failure of failures) {
+      console.error(`FAIL ${failure.file} (diagram ${failure.index}): ${failure.message}`);
+    }
+    console.error(`mermaid: ${checked - failures.length}/${checked} diagrams parse`);
+    process.exit(1);
+  }
+
+  console.log(`mermaid: ${checked}/${checked} diagrams parse (${files.length} files)`);
+}
+
+main().catch((error) => {
+  console.error(error);
+  process.exit(1);
+});

@@ -14,15 +14,33 @@ landing-page:
 layout:
   searchbar-placement: header
   page-width: full
+  content-width: 60rem
   tabs-placement: header
+
+theme:
+  page-actions: toolbar
+  footer-nav: minimal
+  tabs:
+    style: bubble
+    alignment: center
+    placement: header
 
 tabs:
   home:
-    display-name: Docs
+    display-name: Overview
     icon: fa-duotone fa-house
-  API Reference:
-    display-name: API Reference
-    icon: fa-duotone fa-puzzle-piece
+  devops:
+    display-name: DevOps
+    icon: fa-duotone fa-layer-group
+  kubernetes:
+    display-name: Kubernetes
+    icon: fa-duotone fa-cloud
+  linux:
+    display-name: Linux
+    icon: fa-duotone fa-terminal
+  career:
+    display-name: Career
+    icon: fa-duotone fa-briefcase
 
 navigation:
 - tab: home
@@ -35,13 +53,12 @@ navigation:
     - page: Contributing to these docs
       path: docs/pages/contributing.mdx
       icon: fa-duotone fa-file-lines
-    - page: API reference
-      path: docs/pages/api-reference-overview.mdx
-      icon: fa-duotone fa-book
     - page: Support
       path: docs/pages/support.mdx
       icon: fa-duotone fa-headset
 
+- tab: devops
+  layout:
   - section: DevOps Tutorials
     slug: devops
     contents:
@@ -55,6 +72,8 @@ navigation:
     - page: Building Docker Images - A Step-by-Step Guide with Example
       path: docs/guides/devops/step_by_step_guide_about_docker_image_build.mdx
 
+- tab: kubernetes
+  layout:
   - section: Kubernetes Tutorials
     slug: kubernetes
     contents:
@@ -70,6 +89,8 @@ navigation:
     - page: Snooze Ultra Minimal Webserver for Kubernetes
       path: docs/guides/kubernetes/snooze_ultra_minimal_webserver_which_does_nothing.mdx
 
+- tab: linux
+  layout:
   - section: Linux Tutorials
     slug: linux
     contents:
@@ -111,6 +132,8 @@ navigation:
     - page: Useful Commands Using the Find Utility in Linux
       path: docs/guides/linux/useful_commands_with_find_utility.mdx
 
+- tab: career
+  layout:
   - section: Career Articles
     slug: career
     contents:
@@ -119,20 +142,6 @@ navigation:
       icon: fa-duotone fa-list
     - page: Tell Me About Yourself
       path: docs/guides/career/tell_me_about_yourself.mdx
-
-- tab: API Reference
-  layout:
-  - section: Overview
-    contents:
-    - page: API reference
-      path: docs/pages/api-reference-overview.mdx
-      icon: fa-duotone fa-book
-  - api: Swagger Plant Store - OpenAPI 3.1
-    slug: swagger-plant-store-open-api-3-1
-    api-name: example-openapi
-  - api: Plant Store AsyncAPI
-    slug: plant-store-async-api
-    api-name: example-asyncapi
 
 navbar-links:
 - type: filled
@@ -162,10 +171,6 @@ colors:
   card-background:
     light: '#ffffff'
     dark: '#0F1F16'
-
-theme:
-  page-actions: toolbar
-  footer-nav: minimal
 
 logo:
   dark: docs/assets/logo-dark.svg

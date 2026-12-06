@@ -35,6 +35,9 @@ jobs:
       - name: Check the components each platform supports
         run: node scripts/check-components.mjs
 
+      - name: Check that every Mermaid diagram parses
+        run: node scripts/check-mermaid.mjs
+
       - name: Install the Mintlify CLI
         run: npm install -g mintlify@4.2.1199
 

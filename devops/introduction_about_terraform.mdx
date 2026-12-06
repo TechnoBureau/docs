@@ -49,28 +49,29 @@ It is an infrastructure provisioning tool where you can store your cloud infrast
 ### Terraform Architecture
 
 ```mermaid
-graph TB
-    subgraph "User Layer"
+%%{init: {"flowchart": {"defaultRenderer": "elk"}} }%%
+flowchart TB
+    subgraph user_layer["User Layer"]
         A[Terraform CLI]
         B[Configuration Files<br/>.tf files]
         C[State File<br/>terraform.tfstate]
     end
 
-    subgraph "Terraform Core"
+    subgraph terraform_core["Terraform Core"]
         D[Init]
         E[Plan]
         F[Apply]
         G[Destroy]
     end
 
-    subgraph "Providers"
+    subgraph providers["Providers"]
         H[AWS Provider]
         I[Azure Provider]
         J[GCP Provider]
         K[Kubernetes Provider]
     end
 
-    subgraph "Infrastructure"
+    subgraph infrastructure["Infrastructure"]
         L[EC2 Instances]
         M[VPC Networks]
         N[Storage Buckets]
@@ -529,7 +530,8 @@ it as any other in expressions.
 Terraform follows a four-stage lifecycle for infrastructure management:
 
 ```mermaid
-graph LR
+%%{init: {"flowchart": {"defaultRenderer": "elk"}} }%%
+flowchart LR
     A[init] --> B[plan]
     B --> C[apply]
     C --> D[destroy]

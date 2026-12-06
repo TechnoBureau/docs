@@ -1,10 +1,16 @@
 instances:
-- url: technobureau.docs.buildwithfern.com
+  - url: technobureau.docs.buildwithfern.com
 title: TechnoBureau | Documentation
 layout:
   searchbar-placement: header
   page-width: full
   tabs-placement: header
+  content-alignment: center
+  hide-nav-links: true
+  breadcrumbs:
+    current-page: true
+  mobile-toc: true
+  changelog-layout: timeline
 tabs:
   home:
     display-name: Docs
@@ -13,48 +19,44 @@ tabs:
     display-name: API Reference
     icon: puzzle
 navigation:
-- tab: home
-  layout:
-  - section: Get started
-    contents:
-    - page: Welcome
-      path: docs/pages/welcome.mdx
-      icon: fa-duotone fa-house
-    - page: Edit your docs
-      path: docs/pages/editing-your-docs.mdx
-      icon: fa-duotone fa-pen-to-square
-    - page: Write content
-      path: docs/pages/writing-content.mdx
-      icon: fa-duotone fa-file-lines
-    - page: Set up navigation
-      path: docs/pages/navigation.mdx
-      icon: fa-duotone fa-sitemap
-    - page: Customize your docs
-      path: docs/pages/customization.mdx
-      icon: fa-duotone fa-palette
-    - page: Support
-      path: docs/pages/support.mdx
-      icon: fa-duotone fa-headset
-  - section: Changelog
-    contents:
-    - changelog: docs/changelog
-- tab: API Reference
-  layout:
-  - section: Overview
-    contents:
-    - page: API reference
-      path: docs/pages/api-reference-overview.mdx
-      icon: fa-duotone fa-book
-  - api: Swagger Plant Store - OpenAPI 3.1
-    slug: swagger-plant-store-open-api-3-1
-    api-name: example-openapi
-  - api: Plant Store AsyncAPI
-    slug: plant-store-async-api
-    api-name: example-asyncapi
-navbar-links:
-- type: filled
-  text: Edit
-  url: https://dashboard.buildwithfern.com
+  - tab: home
+    layout:
+      - section: Get started
+        contents:
+          - page: Welcome
+            path: docs/pages/welcome.mdx
+            icon: fa-duotone fa-house
+          - page: Edit your docs
+            path: docs/pages/editing-your-docs.mdx
+            icon: fa-duotone fa-pen-to-square
+          - page: Write content
+            path: docs/pages/writing-content.mdx
+            icon: fa-duotone fa-file-lines
+          - page: Set up navigation
+            path: docs/pages/navigation.mdx
+            icon: fa-duotone fa-sitemap
+          - page: Customize your docs
+            path: docs/pages/customization.mdx
+            icon: fa-duotone fa-palette
+          - page: Support
+            path: docs/pages/support.mdx
+            icon: fa-duotone fa-headset
+      - section: Changelog
+        contents:
+          - changelog: docs/changelog
+  - tab: API Reference
+    layout:
+      - section: Overview
+        contents:
+          - page: API reference
+            path: docs/pages/api-reference-overview.mdx
+            icon: fa-duotone fa-book
+      - api: Swagger Plant Store - OpenAPI 3.1
+        slug: swagger-plant-store-open-api-3-1
+        api-name: example-openapi
+      - api: Plant Store AsyncAPI
+        slug: plant-store-async-api
+        api-name: example-asyncapi
 colors:
   accent-primary:
     light: '#FF6567'
@@ -71,17 +73,26 @@ colors:
 theme:
   page-actions: toolbar
   footer-nav: minimal
+  body: canvas
+  sidebar: minimal
+  tabs:
+    style: bubble
+    alignment: center
+  product-switcher: tabs
+  language-switcher: default
 logo:
   dark: docs/assets/logo-dark.svg
   light: docs/assets/logo.svg
   height: 20
 favicon: docs/assets/favicon.svg
 css:
-- styles.css
-- docs/assets/onboarding-theme.css
-- ./styles/brand.css
+  - styles.css
+  - docs/assets/onboarding-theme.css
+  - ./styles/brand.css
 typography:
   headingsFont:
     name: Space Grotesk
   bodyFont:
     name: Outfit
+page-actions:
+  default: view-as-markdown

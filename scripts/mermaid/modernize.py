@@ -47,14 +47,24 @@ ROOT = Path(__file__).resolve().parent.parent.parent
 #: The Fern typeface, so a diagram label matches the body text around it.
 FERN_FONT = '"Plus Jakarta Sans", Inter, system-ui, sans-serif'
 
-#: The directive that asks Mermaid for the ELK layout engine.
+#: The directive that asks Mermaid for the look and the layout the Fern
+#: site uses.
 #:
-#: Only the layout lives here. A directive replaces Mermaid's whole
-#: configuration, so anything put in it wins over the hosting page -- and
-#: the colours deliberately stay out of it. The colours are applied by
-#: ``styles/fern-theme.css`` instead, which restyles the rendered SVG and
-#: therefore follows the reader's light or dark mode. Pinning the colours
-#: here would freeze every diagram in one mode.
+#: Three things live here:
+#:
+#: * the ELK layout engine, because Dagre -- Mermaid's default layout
+#:   engine -- lays the diagram out differently from the Fern site;
+#: * the classic look, because Mermaid 12's default look is "neo", which
+#:   draws the boxes with a gradient border and a drop shadow. The Fern
+#:   site draws a flat hairline box, and so does the classic look;
+#: * the typeface, so a label matches the text around it.
+#:
+#: The colours deliberately stay out of it. A directive replaces Mermaid's
+#: whole configuration, so anything put in it wins over the hosting page,
+#: and colours here would freeze every diagram in one colour mode. The
+#: colours are applied by ``styles/fern-theme.css`` instead, which
+#: restyles the rendered SVG and therefore follows the reader's light or
+#: dark mode.
 #:
 #: The ELK part is advisory: a release without the ELK renderer ignores it
 #: and falls back to Dagre, so the diagram still renders -- it just keeps
@@ -62,6 +72,7 @@ FERN_FONT = '"Plus Jakarta Sans", Inter, system-ui, sans-serif'
 ELK_DIRECTIVE = "%%{init: " + json.dumps(
     {
         "theme": "base",
+        "look": "classic",
         "fontFamily": FERN_FONT,
         "flowchart": {"defaultRenderer": "elk"},
     },

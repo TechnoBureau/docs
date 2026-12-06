@@ -39,6 +39,11 @@
       theme: "base",
       securityLevel: "loose",
       fontFamily: '"Plus Jakarta Sans", Inter, system-ui, sans-serif',
+      fontSize: 16,
+      // The classic look draws a flat hairline box, the way the Fern site
+      // does. Mermaid 12's default look is "neo", which adds a gradient
+      // border and a drop shadow.
+      look: "classic",
       flowchart: { htmlLabels: true, curve: "basis", useMaxWidth: true },
     });
 

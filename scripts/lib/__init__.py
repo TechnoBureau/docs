@@ -131,6 +131,33 @@ SHARED_THEME = {
     },
 }
 
+#: The colours Fern uses inside a diagram, measured from the Fern site.
+#:
+#: These are the values a reader sees on the Fern reference site, so a
+#: diagram has to use the same ones on the other two platforms. The
+#: diagram palette is a cool blue-grey, not the green of the site chrome:
+#: the page is a very pale mint, the cluster has no fill of its own, the
+#: nodes are white, the boxes are outlined in a pale blue-grey, and the
+#: arrows are a darker slate.
+DIAGRAM_THEME = {
+    "light": {
+        "page": "#F9FEFA",
+        "node": "#FFFFFF",
+        "border": "#CDD5E0",
+        "text": "#1F2939",
+        "edge": "#67738A",
+        "label_bg": "#FFFFFF",
+    },
+    "dark": {
+        "page": "#0B1220",
+        "node": "#111A2B",
+        "border": "#2B3A50",
+        "text": "#E2E8F0",
+        "edge": "#94A3B8",
+        "label_bg": "#111A2B",
+    },
+}
+
 
 # ---------------------------------------------------------------------------
 # Frontmatter

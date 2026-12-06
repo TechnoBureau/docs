@@ -118,7 +118,7 @@ Every flowchart in the articles starts with the same two lines:
 
 ````markdown
 ```mermaid
-%%{init: {"theme":"base","fontFamily":"...","flowchart":{"defaultRenderer":"elk"}} }%%
+%%{init: {"theme":"base","look":"classic","fontFamily":"...","flowchart":{"defaultRenderer":"elk"}} }%%
 flowchart TB
     subgraph HOST["Docker Host"]
         A[Docker Daemon<br/>dockerd]
@@ -126,11 +126,12 @@ flowchart TB
 ```
 ````
 
-Three details matter, and all three are enforced by the tooling:
+Four details matter, and all four are enforced by the tooling:
 
 | Detail | Why |
 | --- | --- |
 | `defaultRenderer: "elk"` | Dagre — Mermaid's default layout engine — routes several edges around the outside of a diagram and leaves the edge labels far from the edge they describe. ELK keeps the routing inside the groups, so every platform lays the diagram out the same way. The setting is advisory: a runtime without the ELK renderer ignores it and falls back to Dagre rather than failing. |
+| `look: "classic"` | Mermaid 12's default look is `neo`, which draws each box with a gradient border and a drop shadow. The Fern site draws a flat hairline box, and so does the classic look. Without this, a diagram on the other two platforms has shadows the Fern one does not. |
 | `flowchart`, not `graph` | The legacy `graph` keyword silently ignores per-subgraph `direction` statements, so a diagram cannot describe its own layout. |
 | `subgraph ID["Title"]` | The legacy `subgraph "Title"` form derives the subgraph id from its title, which makes the group unusable in edge statements. The explicit form gives every group a stable id. |
 
@@ -139,12 +140,31 @@ Mermaid's whole configuration, so a `themeVariables` block inside it wins
 over everything else, the page included. That would freeze every diagram in
 one colour mode.
 
-So the directive carries only the layout and the typeface, and
+So the directive carries only the look, the layout and the typeface, and
 `styles/fern-theme.css` paints the rendered SVG. The diagram's own rules
 name the diagram by id, so the stylesheet uses `!important` to win the
 cascade, and it keeps the colours in CSS variables — light in `:root`, dark
 in `.dark`. A reader who switches the site to dark mode gets a dark
 diagram.
+
+The palette is the one measured from the Fern site, and it is a cool
+blue-grey, not the green of the site chrome:
+
+| Part | Light |
+| --- | --- |
+| Page | `#F9FEFA` |
+| Node | `#FFFFFF` |
+| Cluster | no fill of its own, so the page shows through |
+| Box outline | `#CDD5E0` |
+| Arrow | `#67738A` |
+| Text | `#1F2939` |
+
+**A diagram must not inherit the article's typography.** Mermaid measures
+the label text and reserves a box for it. If the article's line-height
+reaches the label's paragraph, the text is taller than the box and the
+overflow is clipped: `Running instances` reads as `Running`.
+`styles/custom.css` keeps its line-height off a diagram's labels for
+exactly that reason.
 
 Node labels that contain a character Mermaid treats as syntax — parentheses,
 colons, commas, or a leading `/` — must be quoted. `A["/etc/passwd"]` is

@@ -364,20 +364,24 @@ body {
  * mode, the way they do on the published sites.
  */
 :root {
-  --tb-diagram-surface: #e8f4ec;
-  --tb-diagram-border: #d3e8da;
-  --tb-diagram-text: #0f172a;
-  --tb-diagram-line: #8fa79a;
-  --tb-diagram-label-bg: #f7fdf9;
+  /* The Fern palette, measured from the Fern site. A diagram is a cool
+     blue-grey, not the green of the site chrome. */
+  --tb-diagram-surface: #ffffff;
+  --tb-diagram-page: #f9fefa;
+  --tb-diagram-border: #cdd5e0;
+  --tb-diagram-text: #1f2939;
+  --tb-diagram-line: #67738a;
+  --tb-diagram-label-bg: #ffffff;
 }
 
 .mermaid-block[data-mode="dark"],
 body.preview-dark {
-  --tb-diagram-surface: #0f1f16;
-  --tb-diagram-border: #1e3a28;
-  --tb-diagram-text: #f1f5f9;
-  --tb-diagram-line: #3f6b52;
-  --tb-diagram-label-bg: #07130c;
+  --tb-diagram-surface: #111a2b;
+  --tb-diagram-page: #0b1220;
+  --tb-diagram-border: #2b3a50;
+  --tb-diagram-text: #e2e8f0;
+  --tb-diagram-line: #94a3b8;
+  --tb-diagram-label-bg: #111a2b;
 }
 
 .mermaid-block svg .node rect,
@@ -389,8 +393,9 @@ body.preview-dark {
   stroke: var(--tb-diagram-border) !important;
 }
 
+/* The cluster carries no fill of its own, so the page shows through. */
 .mermaid-block svg .cluster rect {
-  fill: var(--tb-diagram-surface) !important;
+  fill: var(--tb-diagram-page) !important;
   stroke: var(--tb-diagram-border) !important;
 }
 
@@ -417,6 +422,24 @@ body.preview-dark {
 .mermaid-block svg .labelBkg {
   background-color: var(--tb-diagram-label-bg) !important;
   fill: var(--tb-diagram-label-bg) !important;
+}
+
+/*
+ * Mermaid measures the label text and reserves a box for it. A larger
+ * line-height or font-size on the label's paragraph makes the text
+ * taller than that box and the overflow is clipped, so a label reads
+ * "Running instances" as "Running". The diagram keeps its own
+ * measurements.
+ */
+.mermaid-block svg foreignObject p,
+.mermaid-block svg foreignObject span,
+.mermaid-block svg .nodeLabel,
+.mermaid-block svg .nodeLabel p {
+  font-size: 16px;
+  line-height: 1.5;
+  letter-spacing: normal;
+  text-wrap: initial;
+  overflow-wrap: normal;
 }
 
 /* When Mermaid cannot render a diagram, keep the source visible so the

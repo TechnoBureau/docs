@@ -97,6 +97,14 @@ function checkDirective(block, file, index) {
       message: "the init directive carries themeVariables, which freezes the diagram in one colour mode",
     };
   }
+  if (!/"look"\s*:\s*"classic"/.test(block)) {
+    return {
+      file,
+      index,
+      message:
+        'the init directive does not ask for the "classic" look, so the boxes get a gradient border and a shadow',
+    };
+  }
   return null;
 }
 

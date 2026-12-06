@@ -214,34 +214,40 @@
 /* ------------------------------------------------- Mermaid diagram skin */
 
 /*
- * A Mermaid diagram renders into its own SVG, with its own stylesheet
- * inside it. Those rules are scoped to the diagram, so a page stylesheet
- * cannot simply override them by specificity -- the diagram's own rule
- * wins on order.
+ * The colours of a diagram, measured from the Fern site.
  *
- * `!important` settles it. The rules below are written to match the
- * selector Mermaid emits, so they replace each rule one for one.
+ * A diagram is not green. The Fern reference draws the page a very pale
+ * mint, the cluster with no fill of its own, the nodes white with a pale
+ * blue-grey outline, and the arrows in a darker slate. A green diagram
+ * looks like a diagram from somewhere else, which is what this replaces.
  *
- * The colours follow the page: the light rules sit in `:root` and the
- * dark ones in `.dark`, the same way the rest of this stylesheet works.
- * A reader who switches the site to dark mode gets a dark diagram.
+ * The colours are held in variables so the light and dark modes agree.
  */
 :root {
-  --tb-diagram-surface: #e8f4ec;
-  --tb-diagram-border: #d3e8da;
-  --tb-diagram-text: #0f172a;
-  --tb-diagram-line: #8fa79a;
-  --tb-diagram-label-bg: #f7fdf9;
+  --tb-diagram-page: #f9fefa;
+  --tb-diagram-surface: #ffffff;
+  --tb-diagram-border: #cdd5e0;
+  --tb-diagram-text: #1f2939;
+  --tb-diagram-line: #67738a;
+  --tb-diagram-label-bg: #ffffff;
 }
 
 .dark {
-  --tb-diagram-surface: #0f1f16;
-  --tb-diagram-border: #1e3a28;
-  --tb-diagram-text: #f1f5f9;
-  --tb-diagram-line: #3f6b52;
-  --tb-diagram-label-bg: #07130c;
+  --tb-diagram-page: #0b1220;
+  --tb-diagram-surface: #111a2b;
+  --tb-diagram-border: #2b3a50;
+  --tb-diagram-text: #e2e8f0;
+  --tb-diagram-line: #94a3b8;
+  --tb-diagram-label-bg: #111a2b;
 }
 
+/*
+ * A Mermaid diagram renders into its own SVG, with its own stylesheet
+ * inside it. Those rules are scoped to the diagram and name the diagram
+ * by id, so a page stylesheet cannot override them on specificity
+ * alone -- `!important` settles it. The rules below are written to match
+ * the selector Mermaid emits, so they replace each rule one for one.
+ */
 .dai-layout-atlas svg .node rect,
 .dai-layout-atlas svg .node circle,
 .dai-layout-atlas svg .node ellipse,
@@ -251,8 +257,9 @@
   stroke: var(--tb-diagram-border) !important;
 }
 
+/* The cluster carries no fill of its own, so the page shows through. */
 .dai-layout-atlas svg .cluster rect {
-  fill: var(--tb-diagram-surface) !important;
+  fill: var(--tb-diagram-page) !important;
   stroke: var(--tb-diagram-border) !important;
 }
 
@@ -279,6 +286,29 @@
 .dai-layout-atlas svg .labelBkg {
   background-color: var(--tb-diagram-label-bg) !important;
   fill: var(--tb-diagram-label-bg) !important;
+}
+
+/*
+ * A diagram label keeps the measurements Mermaid made.
+ *
+ * Mermaid measures the label text and reserves a box for it, then draws
+ * the text into a `foreignObject` whose height it leaves at zero -- the
+ * browser grows it to fit. If the page then sets a larger line-height on
+ * the label's paragraph, the text is taller than the box Mermaid
+ * reserved and the overflow is clipped: a label reads "Running
+ * instances" as "Running".
+ *
+ * The article stylesheet keeps its line-height off the diagram's labels
+ * for the same reason. These rules restore the colour, which the
+ * article stylesheet also has an opinion about.
+ */
+.dai-layout-atlas svg foreignObject p,
+.dai-layout-atlas svg foreignObject span,
+.dai-layout-atlas svg .nodeLabel,
+.dai-layout-atlas svg .nodeLabel p,
+.dai-layout-atlas svg .edgeLabel p {
+  color: var(--tb-diagram-text) !important;
+  fill: var(--tb-diagram-text) !important;
 }
 
 /* The frame around a diagram. */

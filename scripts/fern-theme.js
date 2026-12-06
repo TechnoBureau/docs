@@ -19,32 +19,37 @@
 
   // The Fern palette: a pale green page, a deeper green accent, and the
   // muted greys that Fern uses for secondary text and borders.
+  // The Fern palette, measured from the Fern site: a very pale mint page,
+  // white nodes, a pale blue-grey outline and slate arrows. The diagram
+  // is a cool blue-grey, not the green of the site chrome.
   var FERN_LIGHT = {
-    background: "#F7FDF9",
-    primaryColor: "#E8F4EC",
-    primaryTextColor: "#0F172A",
-    primaryBorderColor: "#D3E8DA",
-    secondaryColor: "#D3E8DA",
-    tertiaryColor: "#F7FDF9",
-    clusterBkg: "#E8F4EC",
-    clusterBorder: "#D3E8DA",
-    lineColor: "#8FA79A",
-    titleColor: "#0F172A",
-    edgeLabelBackground: "#F7FDF9",
+    background: "#F9FEFA",
+    primaryColor: "#FFFFFF",
+    primaryTextColor: "#1F2939",
+    primaryBorderColor: "#CDD5E0",
+    secondaryColor: "#F8FAFC",
+    tertiaryColor: "#F9FEFA",
+    clusterBkg: "#F9FEFA",
+    clusterBorder: "#CDD5E0",
+    lineColor: "#67738A",
+    titleColor: "#1F2939",
+    edgeLabelBackground: "#FFFFFF",
+    textColor: "#1F2939",
   };
 
   var FERN_DARK = {
-    background: "#07130C",
-    primaryColor: "#0F1F16",
-    primaryTextColor: "#F1F5F9",
-    primaryBorderColor: "#1E3A28",
-    secondaryColor: "#14301F",
-    tertiaryColor: "#07130C",
-    clusterBkg: "#0F1F16",
-    clusterBorder: "#1E3A28",
-    lineColor: "#3F6B52",
-    titleColor: "#F1F5F9",
-    edgeLabelBackground: "#07130C",
+    background: "#0B1220",
+    primaryColor: "#111A2B",
+    primaryTextColor: "#E2E8F0",
+    primaryBorderColor: "#2B3A50",
+    secondaryColor: "#0F1729",
+    tertiaryColor: "#0B1220",
+    clusterBkg: "#0B1220",
+    clusterBorder: "#2B3A50",
+    lineColor: "#94A3B8",
+    titleColor: "#E2E8F0",
+    edgeLabelBackground: "#111A2B",
+    textColor: "#E2E8F0",
   };
 
   function isDark() {
@@ -78,6 +83,14 @@
         theme: "base",
         securityLevel: "loose",
         fontFamily: '"Plus Jakarta Sans", Inter, system-ui, sans-serif',
+        // Mermaid measures the label text and reserves a box for it. A
+        // different size or line height here makes the text taller than
+        // that box and the overflow is clipped.
+        fontSize: 16,
+        // The classic look draws a flat hairline box. Mermaid 12's
+        // default look is "neo", which draws a gradient border and a drop
+        // shadow, and the Fern site has neither.
+        look: "classic",
         themeVariables: theme,
         flowchart: {
           htmlLabels: true,

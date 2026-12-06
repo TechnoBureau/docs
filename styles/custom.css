@@ -52,7 +52,14 @@
   max-width: min(100%, 90ch);
 }
 
-/* Typography rhythm */
+/* Typography rhythm
+ *
+ * A diagram draws its labels inside an SVG, and Mermaid measures them to
+ * decide how big a box to draw. If the article's line-height reaches
+ * those labels the text is taller than the box Mermaid reserved, the
+ * overflow is clipped, and a label reads "Running instances" as
+ * "Running". So a diagram is left out.
+ */
 .dai-layout-atlas .dai-article :where(p, li) {
   line-height: 1.75;
   overflow-wrap: break-word;
@@ -79,6 +86,21 @@
 
 .dai-layout-atlas .dai-article :where(p) {
   text-wrap: pretty;
+}
+
+/*
+ * A diagram keeps the measurements Mermaid made.
+ *
+ * The rules above reach every paragraph in the article, including the
+ * labels Mermaid draws inside its SVG. A larger line-height there makes
+ * the text taller than the box Mermaid reserved, and the overflow is
+ * clipped -- a label reads "Running instances" as "Running". These rules
+ * put the measurements back.
+ */
+.dai-layout-atlas .dai-article svg :where(p, li) {
+  line-height: 1.5;
+  text-wrap: initial;
+  overflow-wrap: normal;
 }
 
 /* Links */

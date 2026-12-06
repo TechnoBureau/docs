@@ -578,7 +578,8 @@ Use Mermaid for architecture, flow, sequence, and relationship diagrams instead 
 Rules:
 
 - Start every flowchart with the init directive and the `flowchart` keyword. The directive is advisory: a runtime without the ELK renderer ignores it and falls back to the default layout, so nothing breaks.
-- Never edit the directive by hand. It carries the layout engine and the typeface. Run `python3 scripts/mermaid/modernize.py` to rewrite it.
+- Never edit the directive by hand. It carries the look, the layout engine and the typeface. Run `python3 scripts/mermaid/modernize.py` to rewrite it.
+- The directive must carry `look: "classic"`. Mermaid 12's default look is `neo`, which draws each box with a gradient border and a drop shadow. The Fern site draws a flat hairline box.
 - The directive must not carry `themeVariables`. A directive replaces Mermaid's whole configuration, so colours inside it would win over the page and freeze every diagram in one colour mode. The palette lives in `styles/fern-theme.css` instead, which paints the rendered SVG and follows the light and dark modes.
 - Prefer `flowchart TD` (top-down) for most diagrams so they fit narrow/content-width layouts; use `LR` only when the diagram remains compact.
 - Give every `subgraph` an explicit id and title: `subgraph HOST["Docker Host"]`. The legacy `subgraph "Docker Host"` form derives the id from the title, which makes the group unusable in edge statements.
@@ -592,7 +593,7 @@ Rules:
 Example of a compact flowchart:
 
 ```mermaid
-%%{init: {"theme":"base","fontFamily":"\"Plus Jakarta Sans\", Inter, system-ui, sans-serif","flowchart":{"defaultRenderer":"elk"}} }%%
+%%{init: {"theme":"base","look":"classic","fontFamily":"\"Plus Jakarta Sans\", Inter, system-ui, sans-serif","flowchart":{"defaultRenderer":"elk"}} }%%
 flowchart TD
     A["User request"] --> B{"Authenticated?"}
     B -->|Yes| C["Process request"]

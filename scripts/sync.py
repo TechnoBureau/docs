@@ -126,6 +126,8 @@ def fern_section_index(section: str) -> str:
         meta = parse_frontmatter(text)
         name = meta.get("title") or article.stem.replace("_", " ").replace("-", " ").title()
         summary = meta.get("description", "")
+        # The index page lives in the same folder as the articles, so a
+        # file-name link resolves correctly.
         if summary:
             lines.append(f"- [{name}]({article.stem}) — {summary}")
         else:

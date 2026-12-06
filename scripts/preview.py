@@ -81,6 +81,12 @@ def render_inline(text: str) -> str:
 
     def on_link(m: re.Match) -> str:
         label, href = m.group(1), m.group(2)
+        # A link without an extension points at a sibling page; the Fern and
+        # Mintlify sources omit the extension because the platform resolves
+        # it, so the preview adds it back.
+        if href and not href.startswith(("http://", "https://", "mailto:", "#")):
+            if "." not in href.rsplit("/", 1)[-1]:
+                href = href.rstrip("/") + ".html"
         return stash(f'<a href="{html.escape(href, quote=True)}">{render_inline(label)}</a>')
 
     def on_image(m: re.Match) -> str:
@@ -650,21 +656,27 @@ def build_navigation(variant: str) -> List[Dict]:
             {
                 "title": "Get started",
                 "pages": [
-                    {"title": "Welcome", "href": "welcome.html"},
-                    {"title": "Contributing to these docs", "href": "contributing.html"},
-                    {"title": "API reference", "href": "api-reference-overview.html"},
-                    {"title": "Support", "href": "support.html"},
+                    {"title": "Welcome", "href": "index.html"},
+                    {"title": "Contributing to these docs", "href": "pages/contributing.html"},
+                    {"title": "API reference", "href": "pages/api-reference-overview.html"},
+                    {"title": "Support", "href": "pages/support.html"},
                 ],
             }
         ]
         for section in SECTIONS:
-            pages = [{"title": "Overview", "href": f"{section}/index.html"}]
+            pages = [{"title": "Overview", "href": f"guides/{section}/index.html"}]
             for article in section_articles(section):
                 meta = page_meta(article.read_text(encoding="utf-8"))
                 pages.append(
-                    {"title": meta["title"], "href": f"{section}/{article.stem}.html"}
+                    {"title": meta["title"], "href": f"guides/{section}/{article.stem}.html"}
                 )
-            nav.append({"title": SECTION_TITLES[section], "href": f"{section}/index.html", "pages": pages})
+            nav.append(
+                {
+                    "title": SECTION_TITLES[section],
+                    "href": f"guides/{section}/index.html",
+                    "pages": pages,
+                }
+            )
         return nav
 
     # Mintlify and Documentation.AI read the root MDX files.
@@ -714,7 +726,7 @@ def site_css(variant: str) -> str:
 
 def page_html(variant: str, meta: Dict[str, str], content: str, nav_html: str, depth: int) -> str:
     """Wrap rendered content in the shared preview chrome."""
-    prefix = "../" * depth
+    prefix = "/"
     variant_info = VARIANTS[variant]
     title = meta.get("title") or "TechnoBureau"
     description = meta.get("description", "")
@@ -755,12 +767,19 @@ def page_html(variant: str, meta: Dict[str, str], content: str, nav_html: str, d
 """
 
 
-def nav_html(nav: List[Dict]) -> str:
+def nav_html(nav: List[Dict], variant: str) -> str:
+    """Render the sidebar navigation.
+
+    The same markup is reused on every page, so the links are root-relative
+    and include the variant prefix. That keeps them working from any
+    directory depth.
+    """
     parts = []
     for group in nav:
         if "pages" in group:
             items = "".join(
-                f'<li><a href="{html.escape(page["href"], quote=True)}">{html.escape(page["title"])}</a></li>'
+                f'<li><a href="/{variant}/{html.escape(page["href"], quote=True)}">'
+                f'{html.escape(page["title"])}</a></li>'
                 for page in group["pages"]
             )
             parts.append(
@@ -770,7 +789,8 @@ def nav_html(nav: List[Dict]) -> str:
         else:
             parts.append(
                 f'<div class="nav-group"><div class="nav-group-title">'
-                f'<a href="{html.escape(group["href"], quote=True)}">{html.escape(group["title"])}</a>'
+                f'<a href="/{variant}/{html.escape(group["href"], quote=True)}">'
+                f'{html.escape(group["title"])}</a>'
                 f'</div></div>'
             )
     return "".join(parts)
@@ -784,7 +804,7 @@ def build_variant(variant: str, out_root: Path) -> int:
     variant_root.mkdir(parents=True, exist_ok=True)
 
     nav = build_navigation(variant)
-    nav_markup = nav_html(nav)
+    nav_markup = nav_html(nav, variant)
 
     # --- Collect the pages -------------------------------------------------
     pages: List[tuple] = []  # (output relative path, depth, mdx source)
@@ -800,6 +820,14 @@ def build_variant(variant: str, out_root: Path) -> int:
                 output = Path(*parts[:-1]) / (parts[-1][: -len(".mdx")] + ".html")
             depth = len(output.parts) - 1
             pages.append((output, depth, source.read_text(encoding="utf-8")))
+
+        # Fern's landing page is configured with slug "/" in fern/docs.yml, so
+        # the site root serves the welcome page.
+        welcome = ROOT / "fern" / "docs" / "pages" / "welcome.mdx"
+        if welcome.exists():
+            pages.append(
+                (Path("index.html"), 0, welcome.read_text(encoding="utf-8"))
+            )
     else:
         # Home
         pages.append((Path("index.html"), 0, readme_mdx()))
@@ -879,6 +907,33 @@ def build_compare_page(out_root: Path, counts: Dict[str, int]) -> None:
     (out_root / "index.html").write_text(page, encoding="utf-8")
 
 
+
+def check_links(out_root: Path) -> List[str]:
+    """Verify that every internal link in the preview resolves.
+
+    Returns the list of broken links, relative to the output root.
+    """
+    import urllib.parse
+
+    broken: List[str] = []
+    for path in out_root.rglob("*.html"):
+        page = path.read_text(encoding="utf-8")
+        for match in re.finditer(r'(?:href|src)\s*=\s*"([^"]+)"', page):
+            target = match.group(1)
+            if target.startswith(("http://", "https://", "mailto:", "#", "data:")):
+                continue
+            target = urllib.parse.urlsplit(target).path
+            if not target:
+                continue
+            resolved = (path.parent / target).resolve()
+            try:
+                resolved.relative_to(out_root.resolve())
+            except ValueError:
+                continue
+            if not resolved.exists():
+                broken.append(f"{path.relative_to(out_root)} -> {target}")
+    return broken
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--out", default=str(DEFAULT_OUT), help="Output directory")
@@ -898,6 +953,15 @@ def main() -> int:
 
     copy_assets(out_root)
     build_compare_page(out_root, counts)
+
+    broken = check_links(out_root)
+    if broken:
+        print(f"[preview] {len(broken)} broken link(s):")
+        for link in broken[:20]:
+            print(f"           {link}")
+    else:
+        print("[preview] all internal links resolve")
+
     print(f"[preview] output: {out_root}")
 
     if args.serve:
@@ -920,3 +984,4 @@ def main() -> int:
 
 if __name__ == "__main__":
     raise SystemExit(main())
+

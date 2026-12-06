@@ -1,0 +1,10 @@
+{
+  "desiredContentHash": "06fb3d9d4b9577c62d32234c0013c83fbb54c913d7c25a9a13dd0dda4c516607",
+  "docsUrl": "https://technobureau.docs.buildwithfern.com",
+  "starter": {
+    "repoOwner": "fern-api",
+    "repoName": "docs-starter-internal",
+    "commitSha": "572bf89d934c52de747c1fad185136827eeb0ce7",
+    "label": "2026-11-19-layout3-centered-tabs"
+  }
+}

@@ -1,0 +1,325 @@
+/* Brand styles written by Fern from the brand of technobureau.com. The site's colors are set in docs.yml. */
+
+/* Type: technobureau.com heading weights, tracking and balance; airy 1.75 body */
+.fern-page-heading,
+.fern-prose h1 {
+  font-weight: 600;
+  letter-spacing: -0.025em;
+  line-height: 1.15;
+  text-wrap: balance;
+}
+.fern-prose h2 {
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  line-height: 1.25;
+  text-wrap: balance;
+}
+.fern-prose h3 {
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  line-height: 1.3;
+}
+.fern-prose p,
+.fern-prose li {
+  line-height: 1.75;
+}
+
+/* Links in text: quiet underline that firms up on hover */
+.fern-prose .fern-mdx-link {
+  color: var(--accent-11);
+  font-weight: 500;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+  text-decoration-color: var(--accent-a6);
+  transition: text-decoration-color 140ms ease, color 140ms ease;
+}
+.fern-prose .fern-mdx-link:hover {
+  color: var(--accent-12);
+  text-decoration-color: currentColor;
+}
+
+/* Inline code: thin accent outline, as the website draws it */
+.fern-prose :not(pre) > code {
+  background: var(--accent-a2);
+  border: 1px solid var(--accent-a5);
+  border-radius: var(--radius);
+  padding: 0.1em 0.35em;
+}
+
+/* Buttons: flat, no shadow, a step darker on hover */
+.fern-button {
+  box-shadow: none;
+  transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
+}
+.fern-button.filled.primary {
+  background: var(--accent-9);
+  border: 1px solid transparent;
+}
+.fern-button.filled.primary:hover {
+  background: var(--accent-10);
+}
+.fern-button.filled.primary:active {
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.18);
+}
+.fern-button.filled.primary .fern-button-text {
+  font-weight: 500;
+}
+.fern-button.outlined {
+  background: transparent;
+  border: 1px solid var(--border);
+}
+.fern-button.outlined:hover {
+  background: var(--grayscale-a2);
+  border-color: var(--grayscale-a7);
+}
+.fern-button.minimal:hover {
+  background: var(--grayscale-a3);
+}
+.fern-button:focus-visible {
+  outline: 2px solid var(--accent-9);
+  outline-offset: 2px;
+}
+
+/* Cards: hairline border, no shadow, border warms on hover */
+.fern-card {
+  border: 1px solid var(--border);
+  border-radius: calc(var(--radius) * 2);
+  box-shadow: none;
+  padding: 20px;
+  transition: border-color 140ms ease, background-color 140ms ease;
+}
+a.fern-card:hover {
+  border-color: var(--accent-a7);
+  background: var(--accent-a1);
+}
+
+/* Callouts: borderless tinted panels, 12px/16px padding */
+.fern-callout {
+  border: 0;
+  border-radius: calc(var(--radius) * 2);
+  padding: 12px 16px;
+  box-shadow: none;
+}
+
+/* Code blocks: quiet panels that sit with the cards */
+.fern-code-block,
+.fern-code-group {
+  border: 1px solid var(--border);
+  border-radius: calc(var(--radius) * 2);
+  box-shadow: none;
+}
+.fern-code-block-title-label {
+  font-weight: 500;
+}
+
+/* Sidebar: one weight for group labels, quiet accent fill for the current page */
+.fern-sidebar-heading {
+  font-weight: 600;
+}
+a.fern-sidebar-link[data-state="active"] {
+  background: var(--accent-a3);
+}
+a.fern-sidebar-link[data-state="active"] .fern-sidebar-link-title-inner {
+  color: var(--accent-11);
+}
+
+/* Header tab: Fern's own underline, in the accent */
+.fern-header-tabs-list a[data-state="active"]:not(.fern-button):not(.clerk-landing *)::after {
+  background: var(--accent-9);
+}
+
+/* Hero image follows the card radius */
+.welcome-hero-tint {
+  border-radius: calc(var(--radius) * 2);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fern-button,
+  .fern-card,
+  .fern-prose .fern-mdx-link {
+    transition: none;
+  }
+}
+
+/* Landing page */
+body:has(.clerk-landing) .fern-layout-overview article > header { display: none; }
+.clerk-landing {
+  --cl-ink: var(--grayscale-a12);
+  --cl-muted: var(--grayscale-a11);
+  --cl-line: var(--grayscale-a5);
+  --cl-surface: #ffffff;
+  --cl-border: #DACFCF;
+  --cl-acc-text: var(--accent-11, var(--accent));
+  --cl-mono: ui-monospace, "JetBrains Mono", SFMono-Regular, Menlo, Consolas, monospace;
+  padding: 8px 0 24px;
+}
+:is(.dark) .clerk-landing {
+  --cl-surface: #150b0b;
+  --cl-border: #372C2C;
+}
+.clerk-landing :is(h1, h2, h3, h4)[data-state]:not([role]) { pointer-events: none; cursor: default; }
+.clerk-landing :is(h1, h2, h3, h4)[data-state]:not([role])::before, .clerk-landing :is(h1, h2, h3, h4)[data-state]:not([role])::after { display: none; content: none; }
+.clerk-landing :is(h1, h2, h3, p) { margin: 0; }
+.clerk-landing .cl-hero { padding-top: 16px; }
+.clerk-landing .cl-hero h1 {
+  font-family: var(--font-heading);
+  font-weight: 600;
+  font-size: 44px;
+  line-height: 1.1;
+  letter-spacing: -0.025em;
+  color: var(--cl-ink);
+  text-wrap: balance;
+  max-width: 16em;
+}
+.clerk-landing .cl-lede {
+  margin-top: 16px;
+  font-size: 18px;
+  line-height: 1.6;
+  color: var(--cl-muted);
+  max-width: 34em;
+}
+.clerk-landing .cl-actions { margin-top: 28px; display: flex; flex-wrap: wrap; gap: 12px; }
+.clerk-landing .cl-figure { margin-top: 48px; overflow: hidden; container-type: inline-size; }
+.clerk-landing .cl-figure > svg { display: block; width: 100%; max-width: 800px; height: auto; }
+.clerk-landing .v-panel { fill: var(--cl-surface); stroke: none; }
+.clerk-landing .v-outline { fill: none; stroke: var(--cl-border); stroke-width: 1; }
+.clerk-landing .v-band { fill: var(--grayscale-a2); }
+.clerk-landing .v-rule { stroke: var(--cl-border); stroke-width: 1; }
+.clerk-landing .v-hl { stroke: transparent; stroke-width: 1; }
+.clerk-landing .v-mono { font-family: var(--cl-mono); font-size: 12px; white-space: pre; fill: var(--cl-muted); }
+.clerk-landing .v-ink { fill: var(--cl-ink); }
+.clerk-landing .v-strong { fill: var(--cl-ink); font-weight: 600; }
+.clerk-landing .v-bold { font-weight: 600; }
+.clerk-landing .v-acc { fill: var(--cl-acc-text); }
+.clerk-landing .v-ok-bg { fill: #e9f2e9; }
+.clerk-landing .v-mono.v-ok { fill: #1a6938; font-size: 11px; font-weight: 600; }
+.clerk-landing .v-lead { fill: none; stroke: var(--grayscale-a7); stroke-width: 1; }
+.clerk-landing .v-dot { fill: var(--accent); }
+.clerk-landing .v-label { font-family: inherit; font-size: 13px; font-weight: 600; fill: var(--cl-ink); }
+.clerk-landing .v-meta { font-family: inherit; font-size: 12px; font-weight: 400; fill: var(--cl-muted); }
+.clerk-landing .v-code { font-family: var(--cl-mono); font-size: 11.5px; }
+:is(.dark) .clerk-landing .v-shadow { filter: none; }
+:is(.dark) .clerk-landing .v-hl { stroke: rgba(255, 255, 255, 0.06); }
+:is(.dark) .clerk-landing .v-ok-bg { fill: rgba(61, 169, 101, 0.16); }
+:is(.dark) .clerk-landing .v-mono.v-ok { fill: #7fd3a0; }
+@container (max-width: 640px) {
+.clerk-landing .cl-figure > svg { width: 800px; max-width: none; }
+}
+.clerk-landing .cl-section { margin-top: 80px; }
+.clerk-landing .cl-section h2 {
+  font-family: var(--font-heading);
+  font-weight: 600;
+  font-size: 24px;
+  line-height: 1.25;
+  letter-spacing: -0.015em;
+  color: var(--cl-ink);
+  text-wrap: balance;
+}
+.clerk-landing .cl-section-lede { margin-top: 8px; font-size: 16px; line-height: 1.6; color: var(--cl-muted); max-width: 40em; }
+.clerk-landing .cl-areas { margin-top: 24px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.clerk-landing .cl-area {
+  padding: 20px;
+  border: 1px solid var(--cl-border);
+  border-radius: calc(var(--radius) * 2);
+  background: var(--cl-surface);
+}
+.clerk-landing .cl-area > svg { display: block; width: 24px; height: 24px; color: var(--accent); }
+.clerk-landing .cl-area-title {
+  margin-top: 16px;
+  font-family: var(--font-heading);
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.4;
+  letter-spacing: -0.01em;
+  color: var(--cl-ink);
+}
+.clerk-landing .cl-area-desc { margin-top: 4px; font-size: 14px; line-height: 1.55; color: var(--cl-muted); }
+.clerk-landing .cl-rows {
+  margin-top: 24px;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: 32px;
+  border-top: 1px solid var(--cl-line);
+}
+.clerk-landing a.cl-row, .clerk-landing a.cl-row:hover {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 16px 4px;
+  border-bottom: 1px solid var(--cl-line);
+  color: var(--cl-ink);
+  text-decoration: none;
+  box-shadow: none;
+}
+.clerk-landing .cl-row-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.clerk-landing .cl-row-title {
+  font-family: var(--font-heading);
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--cl-ink);
+  transition: color 150ms ease;
+}
+.clerk-landing .cl-row-desc { font-size: 14px; line-height: 1.5; color: var(--cl-muted); }
+.clerk-landing .cl-row-arrow { flex: none; width: 16px; height: 16px; color: var(--grayscale-a9); transition: transform 150ms ease, color 150ms ease; }
+.clerk-landing a.cl-row:hover .cl-row-title { color: var(--cl-acc-text); }
+.clerk-landing a.cl-row:hover .cl-row-arrow { color: var(--accent); transform: translateX(2px); }
+.clerk-landing a.cl-row:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
+.clerk-landing .cl-note {
+  margin-top: 48px;
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 12px 16px;
+  border-radius: calc(var(--radius) * 2);
+  background: var(--grayscale-a2);
+}
+.clerk-landing .cl-note > svg { flex: none; width: 16px; height: 16px; margin-top: 4px; color: var(--cl-muted); }
+.clerk-landing .cl-note p { font-size: 15px; line-height: 1.6; color: var(--cl-muted); }
+.clerk-landing a.cl-link {
+  color: var(--cl-ink);
+  font-weight: 500;
+  text-decoration: underline;
+  text-decoration-color: var(--grayscale-a7);
+  text-underline-offset: 3px;
+}
+.clerk-landing a.cl-link:hover { color: var(--cl-acc-text); text-decoration-color: currentColor; }
+.clerk-landing a.cl-link:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 2px; }
+@media (max-width: 640px) {
+.clerk-landing .cl-hero h1 { font-size: 32px; }
+.clerk-landing .cl-lede { font-size: 17px; }
+.clerk-landing .cl-figure { margin-top: 32px; }
+.clerk-landing .cl-section { margin-top: 56px; }
+.clerk-landing .cl-areas, .clerk-landing .cl-rows { grid-template-columns: minmax(0, 1fr); }
+}
+@media (prefers-reduced-motion: reduce) {
+.clerk-landing .cl-row-title, .clerk-landing .cl-row-arrow { transition: none; }
+.clerk-landing a.cl-row:hover .cl-row-arrow { transform: none; }
+}
+body:has(.clerk-landing) .fern-layout-content-wrapper { overflow-x: clip; }
+
+/* Design check: fixes */
+/* Landing: the intent-less filled button takes the brand's coral fill, like the primary buttons */
+.clerk-landing .fern-button.filled:not(.primary):not(.success):not(.warning):not(.danger) {
+  background: var(--accent-9);
+  border: 1px solid transparent;
+  box-shadow: none;
+  color: #fff;
+}
+.clerk-landing .fern-button.filled:not(.primary):not(.success):not(.warning):not(.danger) .fern-button-text {
+  color: #fff;
+  font-weight: 500;
+}
+.clerk-landing .fern-button.filled:not(.primary):not(.success):not(.warning):not(.danger):hover {
+  background: var(--accent-10);
+}
+.clerk-landing .fern-button.filled:not(.primary):not(.success):not(.warning):not(.danger):active {
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.18);
+}
+.clerk-landing .fern-button.filled:not(.primary):not(.success):not(.warning):not(.danger):focus-visible {
+  outline: 2px solid var(--accent-9);
+  outline-offset: 2px;
+}
+/* Design check: end */

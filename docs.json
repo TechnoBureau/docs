@@ -3,9 +3,18 @@
   "theme": "almond",
   "name": "TechnoBureau",
   "colors": {
-    "primary": "#16A34A",
-    "light": "#07C983",
-    "dark": "#15803D"
+    "primary": "#0D632D",
+    "light": "#3DB268",
+    "dark": "#0D632D"
+  },
+  "background": {
+    "color": {
+      "light": "#F7FDF9",
+      "dark": "#07130C"
+    }
+  },
+  "icons": {
+    "library": "fontawesome"
   },
   "navigation": {
     "tabs": [
@@ -102,6 +111,6 @@
   },
   "description": "Your Gateway to Tech Excellence",
   "appearance": {
-    "default": "system"
+    "default": "light"
   }
 }

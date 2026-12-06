@@ -1,0 +1,245 @@
+/*
+ * Fern-matching theme for Documentation.AI.
+ *
+ * The Fern site is the reference design. This file brings the
+ * Documentation.AI surfaces that the theme colours do not reach -- the
+ * navbar, the sidebar, the content card and the cards, callouts and code
+ * blocks inside a page -- in line with the Fern equivalents.
+ *
+ * Documentation.AI loads custom stylesheets after the theme, so these rules
+ * win over both the built-in styles and the colours set in
+ * `documentation.json`.
+ *
+ * Every selector uses the stable `dai-*` class names that Documentation.AI
+ * documents as its public styling surface, so a template change does not
+ * break the stylesheet.
+ */
+
+:root {
+  /* Fern's palette, named for reuse across this file. */
+  --tb-fern-accent: #0d632d;
+  --tb-fern-accent-a1: #e8f4ec;
+  --tb-fern-accent-a2: #d3e8da;
+  --tb-fern-accent-a3: #bcdcc8;
+  --tb-fern-accent-a11: #08421e;
+  --tb-fern-background: #f7fdf9;
+  --tb-fern-surface: #ffffff;
+  --tb-fern-border: #d3e8da;
+  --tb-fern-text: #334155;
+  --tb-fern-heading: #0f172a;
+  --tb-fern-muted: #64748b;
+  --tb-fern-radius: 12px;
+
+  /* Match the Fern radius so cards, callouts and inputs agree. */
+  --radius: 12px;
+
+  /* The Fern surfaces, in the CSS variables Documentation.AI exposes. */
+  --navbar-bg: #ffffff;
+  --sidebar-bg: #fbfefb;
+  --content-bg: #f7fdf9;
+  --footer-border: #d3e8da;
+  --toc-text: #64748b;
+  --toc-active-text: #0d632d;
+}
+
+.dark {
+  --tb-fern-accent: #3db268;
+  --tb-fern-accent-a1: #0f1f16;
+  --tb-fern-accent-a2: #14301f;
+  --tb-fern-accent-a3: #1e3a28;
+  --tb-fern-accent-a11: #9fe3bc;
+  --tb-fern-background: #07130c;
+  --tb-fern-surface: #0f1f16;
+  --tb-fern-border: #1e3a28;
+  --tb-fern-text: #cbd5e1;
+  --tb-fern-heading: #f1f5f9;
+  --tb-fern-muted: #94a3b8;
+
+  --navbar-bg: #0f1f16;
+  --sidebar-bg: #0b1810;
+  --content-bg: #07130c;
+  --footer-border: #1e3a28;
+  --toc-text: #94a3b8;
+  --toc-active-text: #3db268;
+}
+
+/* --------------------------------------------------------------- layout */
+
+/*
+ * The atlas template draws the page as a card on a coloured backdrop. Fern
+ * draws the article straight onto the page. Flattening the card makes the
+ * two platforms read as the same site.
+ */
+.dai-layout-atlas .dai-content-area,
+.dai-layout-atlas .dai-content-column,
+.dai-layout-atlas .dai-page,
+.dai-layout-atlas .dai-page-main,
+.dai-layout-atlas .dai-article,
+.dai-layout-atlas .dai-page-nav,
+.dai-layout-atlas .dai-footer {
+  max-width: 100% !important;
+}
+
+.dai-layout-atlas .dai-page,
+.dai-layout-atlas .dai-page-main {
+  background: var(--tb-fern-background);
+  border-color: transparent;
+  box-shadow: none;
+}
+
+/* Fern leaves a generous measure for prose but lets tables, code and
+   diagrams use the full width. */
+.dai-layout-atlas .dai-article > :where(p, ul, ol, blockquote) {
+  max-width: var(--tb-prose-max-width, 88ch);
+}
+
+/* --------------------------------------------------------------- navbar */
+
+.dai-navbar {
+  background-color: var(--navbar-bg);
+  border-bottom: 1px solid var(--tb-fern-border);
+}
+
+/* The active tab carries the accent, the way Fern underlines it. */
+.dai-navbar-tabs a[aria-current="page"],
+.dai-navbar-tabs [aria-selected="true"] {
+  color: var(--tb-fern-accent);
+  border-bottom: 2px solid var(--tb-fern-accent);
+}
+
+/* -------------------------------------------------------------- sidebar */
+
+.dai-sidebar {
+  background-color: var(--sidebar-bg);
+  border-right: 1px solid var(--tb-fern-border);
+}
+
+/* Fern shows group labels in one weight and fills the current page with a
+   quiet accent tint. */
+.dai-sidebar-group-title,
+.dai-sidebar-page-group-title {
+  font-weight: 500;
+  color: var(--tb-fern-muted);
+}
+
+.dai-sidebar-page-active {
+  background-color: var(--tb-fern-accent-a2);
+  color: var(--tb-fern-accent-a11);
+  font-weight: 500;
+}
+
+/* ---------------------------------------------------------------- cards */
+
+/* Fern's cards have a hairline border and no shadow. */
+.dai-layout-atlas .dai-card,
+.dai-card {
+  border: 1px solid var(--tb-fern-border);
+  border-radius: calc(var(--tb-fern-radius) * 2);
+  background-color: var(--tb-fern-surface);
+  box-shadow: none;
+}
+
+.dai-card:hover {
+  border-color: var(--tb-fern-accent-a3);
+  background-color: var(--tb-fern-accent-a1);
+}
+
+.dai-card-title {
+  color: var(--tb-fern-heading);
+}
+
+/* ------------------------------------------------------------- callouts */
+
+/* Fern's callouts are borderless tinted panels. */
+.dai-layout-atlas .dai-callout {
+  border: 0;
+  border-radius: calc(var(--tb-fern-radius) * 2);
+  background-color: var(--tb-fern-accent-a1);
+  color: var(--tb-fern-text);
+}
+
+.dai-callout-body {
+  color: var(--tb-fern-text);
+}
+
+/* ----------------------------------------------------------- code blocks */
+
+.dai-layout-atlas pre,
+.dai-code-block {
+  border: 1px solid var(--tb-fern-border);
+  border-radius: calc(var(--tb-fern-radius) * 2);
+  background-color: var(--tb-fern-surface);
+  box-shadow: none;
+}
+
+/* --------------------------------------------------------------- tables */
+
+.dai-layout-atlas table {
+  border-color: var(--tb-fern-border);
+}
+
+.dai-layout-atlas th {
+  background-color: var(--tb-fern-accent-a1);
+  color: var(--tb-fern-heading);
+}
+
+/* ------------------------------------------------------------- headings */
+
+.dai-layout-atlas h1,
+.dai-layout-atlas h2,
+.dai-layout-atlas h3,
+.dai-layout-atlas h4 {
+  color: var(--tb-fern-heading);
+  letter-spacing: -0.015em;
+}
+
+/* --------------------------------------------------------- table of contents */
+
+.dai-toc-item {
+  color: var(--toc-text);
+}
+
+.dai-toc-item-active {
+  color: var(--toc-active-text);
+  font-weight: 500;
+}
+
+/* --------------------------------------------------------------- footer */
+
+.dai-site-footer {
+  background-color: var(--tb-fern-background);
+  border-top: 1px solid var(--tb-fern-border);
+}
+
+/* ------------------------------------------------- Mermaid diagram skin */
+
+/*
+ * Mermaid renders its own SVG, so its colours come from the Mermaid theme
+ * rather than from this stylesheet. Documentation.AI switches the Mermaid
+ * theme with the site theme, which is why the site has to start in light
+ * mode for the diagrams to look like the Fern ones.
+ *
+ * These rules only cover the frame around a diagram, and the small number
+ * of parts Mermaid renders with inline colours that do not follow the page
+ * background.
+ */
+.dai-layout-atlas figure[class*="mermaid"],
+.dai-layout-atlas .dai-mermaid,
+.dai-layout-atlas .mermaid {
+  background: transparent;
+}
+
+.dai-layout-atlas figure[class*="mermaid"] svg,
+.dai-layout-atlas .dai-mermaid svg,
+.dai-layout-atlas .mermaid svg {
+  max-width: 100%;
+  height: auto;
+}
+
+/* --------------------------------------------------------------- print */
+
+@media print {
+  .dai-layout-atlas .dai-page {
+    background: #ffffff;
+  }
+}

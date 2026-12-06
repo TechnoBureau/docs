@@ -71,6 +71,26 @@ function extractBlocks(text) {
   return blocks;
 }
 
+/**
+ * A flowchart needs the init directive to carry the ELK layout engine and
+ * the Fern colours. Without it the diagram falls back to Dagre, which lays
+ * it out differently from the other platforms and takes its colours from
+ * the page rather than from the Fern palette.
+ */
+function checkDirective(block, file, index) {
+  const trimmed = block.trimStart();
+  if (!trimmed.startsWith("%%{init:")) {
+    return { file, index, message: "missing the %%{init: ...}%% directive" };
+  }
+  if (!/"defaultRenderer"\s*:\s*"elk"/.test(block)) {
+    return { file, index, message: 'the init directive does not ask for the "elk" layout engine' };
+  }
+  if (!/"themeVariables"/.test(block)) {
+    return { file, index, message: "the init directive carries no themeVariables" };
+  }
+  return null;
+}
+
 async function main() {
   const mermaid = await loadMermaid();
 
@@ -101,11 +121,20 @@ async function main() {
     const blocks = extractBlocks(text);
     for (let i = 0; i < blocks.length; i++) {
       checked += 1;
+      const name = relative(ROOT, file);
+
+      // Only flowcharts have a layout engine and a theme to configure.
+      const isFlowchart = /^\s*(graph|flowchart)\s/.test(blocks[i]);
+      if (isFlowchart) {
+        const problem = checkDirective(blocks[i], name, i + 1);
+        if (problem) failures.push(problem);
+      }
+
       try {
         await mermaid.parse(blocks[i]);
       } catch (error) {
         const message = String(error?.message ?? error).split("\n")[0];
-        failures.push({ file: relative(ROOT, file), index: i + 1, message });
+        failures.push({ file: name, index: i + 1, message });
       }
     }
   }
@@ -114,11 +143,11 @@ async function main() {
     for (const failure of failures) {
       console.error(`FAIL ${failure.file} (diagram ${failure.index}): ${failure.message}`);
     }
-    console.error(`mermaid: ${checked - failures.length}/${checked} diagrams parse`);
+    console.error(`mermaid: ${checked - failures.length}/${checked} diagrams are valid`);
     process.exit(1);
   }
 
-  console.log(`mermaid: ${checked}/${checked} diagrams parse (${files.length} files)`);
+  console.log(`mermaid: ${checked}/${checked} diagrams are valid (${files.length} files)`);
 }
 
 main().catch((error) => {

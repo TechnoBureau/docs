@@ -116,7 +116,7 @@ Every flowchart in the articles starts with the same two lines:
 
 ````markdown
 ```mermaid
-%%{init: {"flowchart": {"defaultRenderer": "elk"}} }%%
+%%{init: {"theme":"base","themeVariables":{...},"flowchart":{"defaultRenderer":"elk"}} }%%
 flowchart TB
     subgraph HOST["Docker Host"]
         A[Docker Daemon<br/>dockerd]
@@ -124,13 +124,18 @@ flowchart TB
 ```
 ````
 
-Three details matter, and all three are enforced by the tooling:
+Four details matter, and all four are enforced by the tooling:
 
 | Detail | Why |
 | --- | --- |
-| The `%%{init: ...}%%` directive | Dagre — Mermaid's default layout engine — routes several edges around the outside of the diagram and leaves the edge labels far from the edge they describe. ELK keeps the routing inside the groups, so every platform lays the diagram out the same way. The directive is advisory: a runtime without the ELK renderer ignores it and falls back to Dagre rather than failing. |
+| `defaultRenderer: "elk"` | Dagre — Mermaid's default layout engine — routes several edges around the outside of a diagram and leaves the edge labels far from the edge they describe. ELK keeps the routing inside the groups, so every platform lays the diagram out the same way. The setting is advisory: a runtime without the ELK renderer ignores it and falls back to Dagre rather than failing. |
+| `themeVariables` | Mermaid otherwise takes its colours from the hosting page, so the same diagram looked different on every platform and followed the reader's colour mode. Carrying the Fern palette in the diagram makes it identical everywhere, in either mode. |
 | `flowchart`, not `graph` | The legacy `graph` keyword silently ignores per-subgraph `direction` statements, so a diagram cannot describe its own layout. |
 | `subgraph ID["Title"]` | The legacy `subgraph "Title"` form derives the subgraph id from its title, which makes the group unusable in edge statements. The explicit form gives every group a stable id. |
+
+The init directive replaces Mermaid's whole configuration, so the theme
+variables have to live inside it — a runtime theme set from outside is
+discarded.
 
 Node labels that contain a character Mermaid treats as syntax — parentheses,
 colons, commas, or a leading `/` — must be quoted. `A["/etc/passwd"]` is
@@ -140,9 +145,32 @@ shape and the whole diagram fails to parse.
 Run the checks after editing a diagram:
 
 ```bash
-node scripts/check-mermaid.mjs     # every diagram parses
+node scripts/check-mermaid.mjs       # every diagram parses and is themed
 python3 scripts/mermaid/modernize.py  # rewrite the legacy forms
 ```
+
+## One theme across the three platforms
+
+The Fern site is the reference design. The other two platforms are
+configured to match it.
+
+| Setting | Fern | Mintlify | Documentation.AI |
+| --- | --- | --- | --- |
+| Accent | `#0D632D` | `colors.primary` | `colors.light.brand` |
+| Page background | `#F7FDF9` | `background.color.light` | `background.color.light` |
+| Dark accent | `#3DB268` | `colors.light` | `colors.dark.brand` |
+| Icons | Font Awesome | `icons.library` | `icons.library` |
+| Starts in | light mode | `appearance.default` | `appearance.default` |
+| Article width | `layout.content-width` | — | `content-width` per page |
+
+`styles/fern-theme.css` carries the parts the theme colours do not reach:
+the navbar, the sidebar, the content card, the cards, the callouts and the
+code blocks. It uses the `dai-*` class names that Documentation.AI
+documents as its public styling surface.
+
+`scripts/fern-theme.js` pins the Mermaid theme on the published sites, so
+a reader who switches to dark mode still sees a diagram in the Fern
+palette.
 
 ## Site structure
 

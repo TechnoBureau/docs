@@ -39,6 +39,7 @@ from lib import (  # noqa: E402
     SECTION_TABS,
     SECTION_TITLES,
     SECTIONS,
+    SHARED_THEME,
     build_frontmatter,
     frontmatter_value,
     parse_frontmatter,
@@ -346,11 +347,26 @@ def mintlify_docs_json() -> str:
         "$schema": "https://mintlify.com/docs.json",
         "theme": "almond",
         "name": "TechnoBureau",
+        # The same palette the Fern site uses, so the three platforms read
+        # as one site rather than three.
+        #
+        # Mintlify names the colours differently from the other two
+        # platforms: `primary` is the light-mode emphasis, `light` is the
+        # dark-mode emphasis, and `dark` is the accent used in light mode.
         "colors": {
-            "primary": BRAND["primary"],
-            "light": BRAND["light"],
-            "dark": BRAND["dark"],
+            "primary": SHARED_THEME["light"]["brand"],
+            "light": SHARED_THEME["dark"]["brand"],
+            "dark": SHARED_THEME["light"]["brand"],
         },
+        "background": {
+            "color": {
+                "light": SHARED_THEME["light"]["background"],
+                "dark": SHARED_THEME["dark"]["background"],
+            }
+        },
+        # Fern draws its icons from Font Awesome; matching that keeps the
+        # card and navigation icons identical on every platform.
+        "icons": {"library": "fontawesome"},
         "navigation": {"tabs": tabs},
         "navbar": {"links": []},
         "contextual": {"options": ["copy", "view", "chatgpt", "claude", "mcp"]},
@@ -360,7 +376,9 @@ def mintlify_docs_json() -> str:
         "seo": {"indexing": "all"},
         "styling": {"latex": True},
         "description": "Your Gateway to Tech Excellence",
-        "appearance": {"default": "system"},
+        # Start in the light theme, the way the Fern site does. The toggle
+        # stays available for readers who prefer dark.
+        "appearance": {"default": "light"},
     }
     return json.dumps(config, indent=2) + "\n"
 
@@ -381,18 +399,25 @@ def section_icon(section: str) -> str:
 
 def documentation_ai_json() -> str:
     """Render ``documentation.json`` for Documentation.AI."""
+    # The home page is a single page with no sidebar and no table of
+    # contents. Those are page settings, so they belong on the page.
     tabs = [
         {
             "tab": "Home",
             "icon": "book",
-            "pages": ["README"],
             "path": "README",
-            "show-sidebar": False,
-            "show-toc": False,
-            "show-parent-label": False,
-            "show-page-navigation": False,
-            "ask-feedback": False,
-            "content-width": "wide",
+            "pages": [
+                {
+                    "title": "Home",
+                    "path": "README",
+                    "show-sidebar": False,
+                    "show-toc": False,
+                    "show-parent-label": False,
+                    "show-page-navigation": False,
+                    "ask-feedback": False,
+                    "content-width": "wide",
+                }
+            ],
         }
     ]
 
@@ -413,22 +438,41 @@ def documentation_ai_json() -> str:
         tabs.append(
             {
                 "tab": SECTION_TABS[section],
-                "pages": pages,
                 "path": section,
-                "show-toc": False,
-                "show-parent-label": False,
-                "show-page-navigation": False,
-                "ask-feedback": False,
-                "content-width": "wide",
+                "pages": pages,
             }
         )
 
     config = {
         "name": "TechnoBureau",
+        # The same palette the Fern site uses, so the three platforms read
+        # as one site rather than three.
         "colors": {
-            "light": {"brand": BRAND["primary"], "heading": "#0F172A", "text": "#334155"},
-            "dark": {"brand": BRAND["light"], "heading": "#F1F5F9", "text": "#CBD5E1"},
+            "light": {
+                "brand": SHARED_THEME["light"]["brand"],
+                "heading": SHARED_THEME["light"]["heading"],
+                "text": SHARED_THEME["light"]["text"],
+            },
+            "dark": {
+                "brand": SHARED_THEME["dark"]["brand"],
+                "heading": SHARED_THEME["dark"]["heading"],
+                "text": SHARED_THEME["dark"]["text"],
+            },
         },
+        "background": {
+            "color": {
+                "light": SHARED_THEME["light"]["background"],
+                "dark": SHARED_THEME["dark"]["background"],
+            }
+        },
+        "theme": {"primaryColor": SHARED_THEME["light"]["brand"]},
+        # Fern draws its icons from Font Awesome; matching that keeps the
+        # card and navigation icons identical on every platform.
+        "icons": {"library": "fontawesome"},
+        # Start readers in the light theme, the way the Fern site does.
+        # The toggle stays available, so a reader who prefers dark can
+        # still switch.
+        "appearance": {"default": "light"},
         "navigation": {"tabs": tabs},
         "template": "atlas",
         "ai": {
@@ -444,17 +488,24 @@ def documentation_ai_json() -> str:
             ],
         },
         "favicon": "https://technobureau.com/favicon.ico",
-        "description": (
-            "We offer a wealth of information, news, and insights into the ever-evolving "
-            "world of technology. Whether you are a tech enthusiast, professional, or "
-            "simply curious about the latest trends, TechnoBureau provides you with a "
-            "one-stop hub to stay up-to-date and explore the fascinating realm of innovation."
-        ),
-        "customCss": [{"src": "styles/custom.css"}, {"src": "styles/giscus.css"}],
+        "seo": {
+            "description": (
+                "We offer a wealth of information, news, and insights into the ever-evolving "
+                "world of technology. Whether you are a tech enthusiast, professional, or "
+                "simply curious about the latest trends, TechnoBureau provides you with a "
+                "one-stop hub to stay up-to-date and explore the fascinating realm of innovation."
+            )
+        },
+        "customCss": [
+            {"src": "styles/custom.css"},
+            {"src": "styles/fern-theme.css"},
+            {"src": "styles/giscus.css"},
+        ],
         "scripts": [
             {"src": "scripts/giscus.js"},
             {"src": "scripts/article-index-data.js"},
             {"src": "scripts/article-pagination.js"},
+            {"src": "scripts/fern-theme.js"},
         ],
         "fonts": {
             "heading": {"family": "Plus Jakarta Sans"},

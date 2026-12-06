@@ -1,12 +1,8 @@
 ---
-title: Building Docker Images - A Step-by-Step Guide with Example
-description: >-
-  Docker is an open-source platform that enables the creation, deployment, and
-  management of applications within lightweight, isolated containers. It
-  provides a consistent and efficient way to package software and its
-  dependencies, ensuring that applications run reliably across different
-  computing environments.
+title: "Building Docker Images - A Step-by-Step Guide with Example"
+description: "Docker is an open-source platform that enables the creation, deployment, and management of applications within lightweight, isolated containers. It provides a consistent and efficient way to package software and its dependencies, ensuring that applications run reliably across different computing environments."
 author: Ganapathi Chidambaram
+date: 2023-03-22
 keywords:
   - Docker
   - Dockerfile
@@ -14,6 +10,7 @@ keywords:
   - docker tutorial
   - docker build
 ---
+
 ## What is Docker?
 
 Docker is an open-source platform that enables the creation, deployment, and management of applications within lightweight, isolated containers. It provides a consistent and efficient way to package software and its dependencies, ensuring that applications run reliably across different computing environments.
@@ -25,12 +22,7 @@ Docker is an open-source platform that enables the creation, deployment, and man
 ### Docker Architecture
 
 ```mermaid
-%%{init: {
-  "layout": "elk",
-  "flowchart": {
-    "curve": "step"
-  }
-}}%%
+%%{init: {"theme":"base","themeVariables":{"background":"#F7FDF9","primaryColor":"#E8F4EC","primaryTextColor":"#0F172A","primaryBorderColor":"#D3E8DA","secondaryColor":"#D3E8DA","tertiaryColor":"#F7FDF9","clusterBkg":"#E8F4EC","clusterBorder":"#D3E8DA","lineColor":"#8FA79A","titleColor":"#0F172A","edgeLabelBackground":"#F7FDF9"},"flowchart":{"defaultRenderer":"elk"}} }%%
 flowchart TB
     subgraph docker_host["Docker Host"]
         A[Docker Daemon<br/>dockerd]
@@ -89,23 +81,23 @@ flowchart TB
 
 ### Docker Components
 
-<ParamField path="dockerfile" param-type="file" required="true" deprecated="false" show-location="true">
+<ParamField path="dockerfile" param-type="file" required="true" deprecated="false">
   Text file containing instructions to build a Docker image. Each instruction creates a new layer.
 </ParamField>
 
-<ParamField path="image" param-type="artifact" required="true" deprecated="false" show-location="true">
+<ParamField path="image" param-type="artifact" required="true" deprecated="false">
   Read-only template containing application code, runtime, libraries, and dependencies. Used to create containers.
 </ParamField>
 
-<ParamField path="container" param-type="runtime" required="true" deprecated="false" show-location="true">
+<ParamField path="container" param-type="runtime" required="true" deprecated="false">
   Runnable instance of an image. Has a writable layer on top of the image for runtime changes.
 </ParamField>
 
-<ParamField path="registry" param-type="service" required="false" deprecated="false" show-location="true">
+<ParamField path="registry" param-type="service" required="false" deprecated="false">
   Storage and distribution system for Docker images. Docker Hub is the default public registry.
 </ParamField>
 
-<ParamField path="docker-daemon" param-type="service" required="true" deprecated="false" show-location="true">
+<ParamField path="docker-daemon" param-type="service" required="true" deprecated="false">
   Background service (dockerd) that manages Docker objects. Listens for API requests from CLI.
 </ParamField>
 
@@ -150,4 +142,3 @@ It provide instructions to set up the necessary repository and prerequisites for
   yum install docker-ce docker-ce-cli containerd.io docker-compose-plugin
   ```
 </CodeGroup>
-

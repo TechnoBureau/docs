@@ -729,12 +729,19 @@ def page_for(variant: str, source_path: str) -> Optional[str]:
 
 
 def site_css(variant: str) -> str:
-    """Return the stylesheet for a variant."""
+    """Return the stylesheet for a variant.
+
+    Each variant gets the stylesheet the matching platform will load, so
+    the preview shows the colours the published site will show. Mintlify
+    and Documentation.AI share the custom CSS; Documentation.AI also loads
+    the Fern theme stylesheet.
+    """
     if variant == "fern":
         return (ROOT / "fern" / "styles" / "brand.css").read_text(encoding="utf-8")
-    if variant == "mintlify":
-        return (ROOT / "styles" / "custom.css").read_text(encoding="utf-8")
-    return (ROOT / "styles" / "custom.css").read_text(encoding="utf-8")
+    styles = [(ROOT / "styles" / "custom.css").read_text(encoding="utf-8")]
+    if variant == "documentation-ai":
+        styles.append((ROOT / "styles" / "fern-theme.css").read_text(encoding="utf-8"))
+    return "\n".join(styles)
 
 
 def page_html(variant: str, meta: Dict[str, str], content: str, nav_html: str, depth: int) -> str:
@@ -743,6 +750,9 @@ def page_html(variant: str, meta: Dict[str, str], content: str, nav_html: str, d
     variant_info = VARIANTS[variant]
     title = meta.get("title") or "TechnoBureau"
     description = meta.get("description", "")
+    # The platform stylesheet, so the preview shows the colours and the
+    # surfaces the published site will show.
+    platform_css = site_css(variant)
     return f"""<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -751,6 +761,7 @@ def page_html(variant: str, meta: Dict[str, str], content: str, nav_html: str, d
 <title>{html.escape(title)} — {variant_info['label']} preview</title>
 <meta name="description" content="{html.escape(description, quote=True)}" />
 <link rel="stylesheet" href="{prefix}assets/preview.css" />
+<style>{platform_css}</style>
 <script src="https://cdn.jsdelivr.net/npm/mermaid@12/dist/mermaid.min.js"></script>
 </head>
 <body class="variant-{variant}">

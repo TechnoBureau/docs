@@ -62,7 +62,8 @@ python3 scripts/sync.py            # regenerate the Fern tree and configs
 python3 scripts/sync.py --check    # confirm the generated files are current
 node scripts/check-mdx.mjs         # every page compiles as MDX
 node scripts/check-components.mjs  # every component is valid on every platform
-node scripts/check-mermaid.mjs     # every Mermaid diagram parses
+node scripts/check-mermaid.mjs     # every Mermaid diagram parses and is themed
+node scripts/check-config.mjs      # the platform configs use supported properties
 ```
 
 
@@ -575,7 +576,8 @@ Use Mermaid for architecture, flow, sequence, and relationship diagrams instead 
 
 Rules:
 
-- Start every flowchart with the ELK layout directive and the `flowchart` keyword. The directive is advisory: a runtime without the ELK renderer ignores it and falls back to the default layout, so nothing breaks.
+- Start every flowchart with the init directive and the `flowchart` keyword. The directive is advisory: a runtime without the ELK renderer ignores it and falls back to the default layout, so nothing breaks.
+- Never edit the directive by hand. It carries the Fern palette as well as the layout engine, and the two have to stay in step. Run `python3 scripts/mermaid/modernize.py` to rewrite it.
 - Prefer `flowchart TD` (top-down) for most diagrams so they fit narrow/content-width layouts; use `LR` only when the diagram remains compact.
 - Give every `subgraph` an explicit id and title: `subgraph HOST["Docker Host"]`. The legacy `subgraph "Docker Host"` form derives the id from the title, which makes the group unusable in edge statements.
 - Quote any node label that contains a character Mermaid treats as syntax — parentheses, colons, slashes, and commas. `A["/etc/passwd"]`, not `A[/etc/passwd]`: an unquoted `/` starts a parallelogram shape and the diagram fails to parse.
@@ -588,7 +590,7 @@ Rules:
 Example of a compact flowchart:
 
 ```mermaid
-%%{init: {"flowchart": {"defaultRenderer": "elk"}} }%%
+%%{init: {"theme":"base","themeVariables":{"background":"#F7FDF9","primaryColor":"#E8F4EC","primaryTextColor":"#0F172A","primaryBorderColor":"#D3E8DA","secondaryColor":"#D3E8DA","tertiaryColor":"#F7FDF9","clusterBkg":"#E8F4EC","clusterBorder":"#D3E8DA","lineColor":"#8FA79A","titleColor":"#0F172A","edgeLabelBackground":"#F7FDF9"},"flowchart":{"defaultRenderer":"elk"}} }%%
 flowchart TD
     A["User request"] --> B{"Authenticated?"}
     B -->|Yes| C["Process request"]

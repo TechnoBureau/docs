@@ -108,6 +108,29 @@ BRAND = {
     "fern_border_dark": "#1E3A28",
 }
 
+#: The Fern palette, expressed as the theme colours that Mintlify and
+#: Documentation.AI understand. The three platforms show the same articles,
+#: so they show them in the same colours: an accent, a heading colour and a
+#: body colour, each for the light and the dark mode.
+#:
+#: Fern's own values are the source of truth here. The light background is
+#: a very pale green rather than pure white, which is what makes the Fern
+#: site read as a green-branded site at a glance.
+SHARED_THEME = {
+    "light": {
+        "brand": "#0D632D",
+        "heading": "#0F172A",
+        "text": "#334155",
+        "background": "#F7FDF9",
+    },
+    "dark": {
+        "brand": "#3DB268",
+        "heading": "#F1F5F9",
+        "text": "#CBD5E1",
+        "background": "#07130C",
+    },
+}
+
 
 # ---------------------------------------------------------------------------
 # Frontmatter

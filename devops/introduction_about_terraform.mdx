@@ -49,7 +49,7 @@ It is an infrastructure provisioning tool where you can store your cloud infrast
 ### Terraform Architecture
 
 ```mermaid
-%%{init: {"flowchart": {"defaultRenderer": "elk"}} }%%
+%%{init: {"theme":"base","themeVariables":{"background":"#F7FDF9","primaryColor":"#E8F4EC","primaryTextColor":"#0F172A","primaryBorderColor":"#D3E8DA","secondaryColor":"#D3E8DA","tertiaryColor":"#F7FDF9","clusterBkg":"#E8F4EC","clusterBorder":"#D3E8DA","lineColor":"#8FA79A","titleColor":"#0F172A","edgeLabelBackground":"#F7FDF9"},"flowchart":{"defaultRenderer":"elk"}} }%%
 flowchart TB
     subgraph user_layer["User Layer"]
         A[Terraform CLI]
@@ -530,7 +530,7 @@ it as any other in expressions.
 Terraform follows a four-stage lifecycle for infrastructure management:
 
 ```mermaid
-%%{init: {"flowchart": {"defaultRenderer": "elk"}} }%%
+%%{init: {"theme":"base","themeVariables":{"background":"#F7FDF9","primaryColor":"#E8F4EC","primaryTextColor":"#0F172A","primaryBorderColor":"#D3E8DA","secondaryColor":"#D3E8DA","tertiaryColor":"#F7FDF9","clusterBkg":"#E8F4EC","clusterBorder":"#D3E8DA","lineColor":"#8FA79A","titleColor":"#0F172A","edgeLabelBackground":"#F7FDF9"},"flowchart":{"defaultRenderer":"elk"}} }%%
 flowchart LR
     A[init] --> B[plan]
     B --> C[apply]

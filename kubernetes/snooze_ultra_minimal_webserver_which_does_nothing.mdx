@@ -126,7 +126,7 @@ curl http://localhost:8080  # Output: "Hello from snooze!"
 Snooze operates on a simple yet effective architecture:
 
 ```mermaid
-%%{init: {"flowchart": {"defaultRenderer": "elk"}} }%%
+%%{init: {"theme":"base","themeVariables":{"background":"#F7FDF9","primaryColor":"#E8F4EC","primaryTextColor":"#0F172A","primaryBorderColor":"#D3E8DA","secondaryColor":"#D3E8DA","tertiaryColor":"#F7FDF9","clusterBkg":"#E8F4EC","clusterBorder":"#D3E8DA","lineColor":"#8FA79A","titleColor":"#0F172A","edgeLabelBackground":"#F7FDF9"},"flowchart":{"defaultRenderer":"elk"}} }%%
 flowchart TD
     Client["Client"] -->|"HTTP request"| Server
 

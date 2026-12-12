@@ -588,12 +588,14 @@ Rules:
 - Split large or wide diagrams into multiple focused diagrams (for example: overview + detail, or success path + failure path) instead of one dense diagram.
 - Avoid very long single-line labels. Use `<br/>` sparingly, or split content across nodes.
 - Use plain code fences only for actual code, commands, or file trees; do not use ASCII diagrams for system architecture.
+- Write the font names in the init directive bare, with no quotation marks. The directive holds JSON, and a font family with a space needs quotes inside that JSON — which means a backslash in the source. Some platforms strip those backslashes on the way through, and a directive whose JSON no longer parses is discarded whole: no layout engine, no look, no font. Mermaid accepts an unquoted font list, so write the names bare.
+- Keep the colours out of the init directive. A directive replaces Mermaid's whole configuration, so a colour written into one is fixed for every reader. The stylesheet paints the palette, where it can follow the reader's light or dark mode.
 - Verify Mermaid diagrams render correctly in both GitHub Markdown and the documentation site.
 
 Example of a compact flowchart:
 
 ```mermaid
-%%{init: {"theme":"base","look":"classic","fontFamily":"\"Plus Jakarta Sans\", Inter, system-ui, sans-serif","flowchart":{"defaultRenderer":"elk"}} }%%
+%%{init: {"theme":"base","look":"classic","fontFamily":"Plus Jakarta Sans, Inter, system-ui, sans-serif","flowchart":{"defaultRenderer":"elk"}} }%%
 flowchart TD
     A["User request"] --> B{"Authenticated?"}
     B -->|Yes| C["Process request"]

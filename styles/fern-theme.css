@@ -311,6 +311,28 @@
   fill: var(--tb-diagram-text) !important;
 }
 
+/*
+ * The diagram typeface.
+ *
+ * Mermaid writes the font list straight into the SVG's stylesheet. Up
+ * to Mermaid 11 it quoted each name, so a family with a space stayed
+ * one family. Mermaid 12 dropped the quotes, and an unquoted
+ * "Plus Jakarta Sans" reads as three separate families in CSS, so the
+ * browser falls back to a generic sans-serif and the diagram stops
+ * matching the text around it.
+ *
+ * The directive itself cannot carry the quotes: it holds JSON, so a
+ * quoted family needs an escape, and a platform that strips the
+ * escapes throws the whole directive away. So the quotes are added
+ * here instead, where they cannot be lost.
+ */
+.dai-layout-atlas svg .label,
+.dai-layout-atlas svg .nodeLabel,
+.dai-layout-atlas svg .edgeLabel,
+.dai-layout-atlas svg foreignObject {
+  font-family: "Plus Jakarta Sans", Inter, system-ui, sans-serif !important;
+}
+
 /* The frame around a diagram. */
 .dai-layout-atlas figure[class*="mermaid"],
 .dai-layout-atlas .dai-mermaid,

@@ -45,7 +45,16 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent.parent
 
 #: The Fern typeface, so a diagram label matches the body text around it.
-FERN_FONT = '"Plus Jakarta Sans", Inter, system-ui, sans-serif'
+#:
+#: The font names are written without quotation marks. A Mermaid directive
+#: holds JSON, and a font family with a space needs quotes inside that
+#: JSON -- which means backslashes in the source. Some platforms strip
+#: those backslashes on the way through, and a directive whose JSON no
+#: longer parses is discarded whole: no layout engine, no look, no font.
+#:
+#: Mermaid accepts an unquoted font list, so the names go in bare and the
+#: directive survives either way.
+FERN_FONT = "Plus Jakarta Sans, Inter, system-ui, sans-serif"
 
 #: The directive that asks Mermaid for the look and the layout the Fern
 #: site uses.

@@ -132,6 +132,7 @@ Four details matter, and all four are enforced by the tooling:
 | --- | --- |
 | `defaultRenderer: "elk"` | Dagre — Mermaid's default layout engine — routes several edges around the outside of a diagram and leaves the edge labels far from the edge they describe. ELK keeps the routing inside the groups, so every platform lays the diagram out the same way. The setting is advisory: a runtime without the ELK renderer ignores it and falls back to Dagre rather than failing. |
 | `look: "classic"` | Mermaid 12's default look is `neo`, which draws each box with a gradient border and a drop shadow. The Fern site draws a flat hairline box, and so does the classic look. Without this, a diagram on the other two platforms has shadows the Fern one does not. |
+| `fontFamily` without quotation marks | A font family with a space needs quotes inside the directive's JSON, which means a backslash in the source. Some platforms strip those backslashes on the way through, and a directive whose JSON no longer parses is discarded whole — no layout engine, no look, no font. Mermaid accepts an unquoted font list, so the names go in bare. |
 | `flowchart`, not `graph` | The legacy `graph` keyword silently ignores per-subgraph `direction` statements, so a diagram cannot describe its own layout. |
 | `subgraph ID["Title"]` | The legacy `subgraph "Title"` form derives the subgraph id from its title, which makes the group unusable in edge statements. The explicit form gives every group a stable id. |
 

@@ -1000,7 +1000,12 @@ def main() -> int:
             def log_message(self, *log_args):  # quieter output
                 pass
 
-        with socketserver.TCPServer(("0.0.0.0", args.port), Handler) as httpd:
+        class Server(socketserver.TCPServer):
+            # Let the port be reused straight away after a restart, so a
+            # second preview does not have to wait out the old socket.
+            allow_reuse_address = True
+
+        with Server(("0.0.0.0", args.port), Handler) as httpd:
             print(f"[preview] serving on http://0.0.0.0:{args.port}")
             httpd.serve_forever()
 

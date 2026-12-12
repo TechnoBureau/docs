@@ -442,6 +442,26 @@ body.preview-dark {
   overflow-wrap: normal;
 }
 
+/*
+ * Mermaid writes the font list straight into the SVG's stylesheet. Up to
+ * Mermaid 11 it quoted each name, so a family with a space stayed one
+ * family. Mermaid 12 dropped the quotes, and an unquoted "Plus Jakarta
+ * Sans" reads as three separate families in CSS, so the browser falls
+ * back to a generic sans-serif and the diagram stops matching the text
+ * around it.
+ *
+ * The directive itself cannot carry the quotes: it holds JSON, so a
+ * quoted family needs an escape, and a platform that strips the escapes
+ * throws the whole directive away. So the quotes are added here instead,
+ * where they cannot be lost.
+ */
+.mermaid-block svg .label,
+.mermaid-block svg .nodeLabel,
+.mermaid-block svg .edgeLabel,
+.mermaid-block svg foreignObject {
+  font-family: "Plus Jakarta Sans", Inter, system-ui, sans-serif !important;
+}
+
 /* When Mermaid cannot render a diagram, keep the source visible so the
    problem is obvious rather than blank. */
 .mermaid-block pre.mermaid-failed {

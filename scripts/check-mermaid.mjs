@@ -105,6 +105,57 @@ function checkDirective(block, file, index) {
         'the init directive does not ask for the "classic" look, so the boxes get a gradient border and a shadow',
     };
   }
+
+  /*
+   * The directive has to survive a platform that strips backslashes.
+   *
+   * A Mermaid directive holds JSON. A font family with a space needs
+   * quotes inside that JSON, which means backslashes in the source.
+   * Some platforms strip those backslashes on the way through, and a
+   * directive whose JSON no longer parses is discarded whole: no layout
+   * engine, no look, no font -- and the diagram falls back to whatever
+   * the platform defaults to.
+   *
+   * So the directive must not rely on an escape to survive.
+   */
+  const directive = block.trimStart().split("\n")[0];
+  const json = directive
+    .replace(/^%%\{init:\s*/, "")
+    .replace(/\s*\}%%\s*$/, "")
+    .trim();
+  let parsed = null;
+  try {
+    parsed = JSON.parse(json);
+  } catch (error) {
+    return {
+      file,
+      index,
+      message: `the init directive is not valid JSON: ${error.message}`,
+    };
+  }
+
+  // And it must still be valid once the backslashes are gone.
+  const stripped = json.replace(/\\"/g, '"');
+  try {
+    JSON.parse(stripped);
+  } catch (error) {
+    return {
+      file,
+      index,
+      message:
+        "the init directive stops being valid JSON when a platform strips its backslashes, " +
+        "so the platform throws the whole directive away; write the font names without quotes",
+    };
+  }
+
+  if (parsed && typeof parsed.fontFamily === "string" && parsed.fontFamily.includes('"')) {
+    return {
+      file,
+      index,
+      message: "the init directive quotes a font name, which needs an escape to survive",
+    };
+  }
+
   return null;
 }
 

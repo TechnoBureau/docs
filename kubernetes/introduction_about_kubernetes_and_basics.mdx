@@ -59,7 +59,7 @@ Kubernetes helps you to control the resource allocation and traffic management f
 ## Kubernetes Architecture
 
 ```mermaid
-%%{init: {"theme":"base","look":"classic","fontFamily":"\"Plus Jakarta Sans\", Inter, system-ui, sans-serif","flowchart":{"defaultRenderer":"elk"}} }%%
+%%{init: {"theme":"base","look":"classic","fontFamily":"Plus Jakarta Sans, Inter, system-ui, sans-serif","flowchart":{"defaultRenderer":"elk"}} }%%
 flowchart TB
     subgraph control_plane_master_node["Control Plane (Master Node)"]
         A[API Server]
@@ -147,7 +147,7 @@ Worker nodes run the actual application workloads. Each node contains services t
 </ParamField>
 
 ```mermaid
-%%{init: {"theme":"base","look":"classic","fontFamily":"\"Plus Jakarta Sans\", Inter, system-ui, sans-serif","flowchart":{"defaultRenderer":"elk"}} }%%
+%%{init: {"theme":"base","look":"classic","fontFamily":"Plus Jakarta Sans, Inter, system-ui, sans-serif","flowchart":{"defaultRenderer":"elk"}} }%%
 flowchart LR
     subgraph control_plane_communication["Control Plane Communication"]
         A[kubectl] --> B[API Server]
@@ -249,7 +249,7 @@ selector types - 'selector' vs 'matchExpressions' vs
 'matchLabels':
 
 ```mermaid
-%%{init: {"theme":"base","look":"classic","fontFamily":"\"Plus Jakarta Sans\", Inter, system-ui, sans-serif","flowchart":{"defaultRenderer":"elk"}} }%%
+%%{init: {"theme":"base","look":"classic","fontFamily":"Plus Jakarta Sans, Inter, system-ui, sans-serif","flowchart":{"defaultRenderer":"elk"}} }%%
 flowchart TD
     Pods[Pods] -->|matchLabels| Selector[Label selector]
     Deployments[Deployments] -->|matchLabels and matchExpressions| Selector
@@ -307,7 +307,7 @@ spec:
 ### ClusterIP - Internal Service Access
 
 ```mermaid
-%%{init: {"theme":"base","look":"classic","fontFamily":"\"Plus Jakarta Sans\", Inter, system-ui, sans-serif","flowchart":{"defaultRenderer":"elk"}} }%%
+%%{init: {"theme":"base","look":"classic","fontFamily":"Plus Jakarta Sans, Inter, system-ui, sans-serif","flowchart":{"defaultRenderer":"elk"}} }%%
 flowchart TB
     subgraph cluster["Cluster"]
         A[Client Pod] --> B[ClusterIP Service<br/>10.96.x.x:80]
@@ -340,7 +340,7 @@ spec:
 ### NodePort - External Access via Node IP
 
 ```mermaid
-%%{init: {"theme":"base","look":"classic","fontFamily":"\"Plus Jakarta Sans\", Inter, system-ui, sans-serif","flowchart":{"defaultRenderer":"elk"}} }%%
+%%{init: {"theme":"base","look":"classic","fontFamily":"Plus Jakarta Sans, Inter, system-ui, sans-serif","flowchart":{"defaultRenderer":"elk"}} }%%
 flowchart TB
     subgraph external_client["External Client"]
         A[Client<br/>Internet]
@@ -386,7 +386,7 @@ spec:
 ### LoadBalancer - Cloud Provider External Access
 
 ```mermaid
-%%{init: {"theme":"base","look":"classic","fontFamily":"\"Plus Jakarta Sans\", Inter, system-ui, sans-serif","flowchart":{"defaultRenderer":"elk"}} }%%
+%%{init: {"theme":"base","look":"classic","fontFamily":"Plus Jakarta Sans, Inter, system-ui, sans-serif","flowchart":{"defaultRenderer":"elk"}} }%%
 flowchart TB
     subgraph external["External"]
         A[External Load Balancer<br/>Public IP: 203.0.113.100]

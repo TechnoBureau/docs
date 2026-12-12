@@ -98,7 +98,7 @@ When a connection is idle:
 - Connection remains **ESTABLISHED** and healthy
 
 ```mermaid
-%%{init: {"theme":"base","look":"classic","fontFamily":"\"Plus Jakarta Sans\", Inter, system-ui, sans-serif","flowchart":{"defaultRenderer":"elk"}} }%%
+%%{init: {"theme":"base","look":"classic","fontFamily":"Plus Jakarta Sans, Inter, system-ui, sans-serif","flowchart":{"defaultRenderer":"elk"}} }%%
 flowchart TD
     A["Connection ESTABLISHED<br/>Idle starts"] --> B["Wait 300s (keepidle)"]
     B --> C["Send TCP keepalive probe"]
@@ -152,7 +152,7 @@ sequenceDiagram
 **Failure Flow:**
 
 ```mermaid
-%%{init: {"theme":"base","look":"classic","fontFamily":"\"Plus Jakarta Sans\", Inter, system-ui, sans-serif","flowchart":{"defaultRenderer":"elk"}} }%%
+%%{init: {"theme":"base","look":"classic","fontFamily":"Plus Jakarta Sans, Inter, system-ui, sans-serif","flowchart":{"defaultRenderer":"elk"}} }%%
 flowchart TD
     Start[Connection ESTABLISHED] --> Idle[Idle 300s]
     Idle --> Probe1[Probe 1]
@@ -214,7 +214,7 @@ This is the most valuable real-world case — temporary network blips, garbage c
 **Recovery Flow:**
 
 ```mermaid
-%%{init: {"theme":"base","look":"classic","fontFamily":"\"Plus Jakarta Sans\", Inter, system-ui, sans-serif","flowchart":{"defaultRenderer":"elk"}} }%%
+%%{init: {"theme":"base","look":"classic","fontFamily":"Plus Jakarta Sans, Inter, system-ui, sans-serif","flowchart":{"defaultRenderer":"elk"}} }%%
 flowchart TD
     A[ESTABLISHED + Idle] --> B[Probe 1 - No ACK]
     B --> C[Probe 2 - No ACK]

@@ -177,12 +177,69 @@ def split_frontmatter(text: str) -> Tuple[str, str]:
     return match.group(1), text[match.end():]
 
 
+_BLOCK_SCALAR_RE = re.compile(r"^([|>][+-]?)([0-9]*)$")
+
+
+def _parse_block_scalar(lines: List[str], header: str) -> str:
+    """Join the lines of a YAML block scalar into a single string.
+
+    ``>`` folds the lines into one paragraph and ``|`` keeps the line
+    breaks. A trailing ``-`` strips the final newline, a trailing ``+``
+    keeps it. The indentation of the first line sets the block's margin,
+    and the blank lines inside the block become newlines.
+    """
+    folded = header.startswith(">")
+    strip = header.endswith("-")
+    keep = header.endswith("+")
+
+    # The block's own indentation is the indentation of its first
+    # non-empty line.
+    margin: int | None = None
+    for line in lines:
+        if not line.strip():
+            continue
+        indent = len(line) - len(line.lstrip())
+        if margin is None or indent < margin:
+            margin = indent
+    if margin is None:
+        margin = 0
+
+    stripped = [line[margin:] if line.strip() else "" for line in lines]
+
+    if folded:
+        # Folded scalars join consecutive non-empty lines with a space,
+        # and a blank line becomes a newline.
+        paragraphs: List[str] = []
+        current: List[str] = []
+        for line in stripped:
+            if line.strip():
+                current.append(line.strip())
+            elif current:
+                paragraphs.append(" ".join(current))
+                current = []
+        if current:
+            paragraphs.append(" ".join(current))
+        value = "\n".join(paragraphs)
+    else:
+        while stripped and not stripped[-1].strip():
+            stripped.pop()
+        value = "\n".join(stripped)
+
+    if strip:
+        value = value.rstrip("\n")
+    elif keep:
+        value = value + "\n"
+    else:
+        value = value.rstrip("\n")
+    return value
+
+
 def parse_frontmatter(text: str) -> Dict[str, object]:
     """Parse the small subset of YAML frontmatter the articles use.
 
-    The articles only ever use scalar values (strings, numbers, booleans) and
-    simple block sequences, so a full YAML dependency is not required. List
-    values are returned as ``list[str]``.
+    The articles only ever use scalar values (strings, numbers, booleans),
+    simple block sequences and block scalars, so a full YAML dependency is
+    not required. List values are returned as ``list[str]``.
     """
     raw, _ = split_frontmatter(text)
     if not raw:
@@ -190,7 +247,11 @@ def parse_frontmatter(text: str) -> Dict[str, object]:
 
     data: Dict[str, object] = {}
     current_key: str | None = None
-    for line in raw.splitlines():
+    lines = raw.splitlines()
+    index = 0
+    while index < len(lines):
+        line = lines[index]
+        index += 1
         if not line.strip() or line.lstrip().startswith("#"):
             continue
         list_item = re.match(r"^\s*-\s+(.*)$", line)
@@ -208,6 +269,20 @@ def parse_frontmatter(text: str) -> Dict[str, object]:
         if not key_value:
             continue
         key, value = key_value.group(1), key_value.group(2).strip()
+        block = _BLOCK_SCALAR_RE.match(value)
+        if block:
+            # A block scalar owns every line that follows it, until the
+            # next key or the end of the frontmatter.
+            block_lines: List[str] = []
+            while index < len(lines):
+                following = lines[index]
+                if following.strip() and not following.startswith((" ", "\t")):
+                    break
+                block_lines.append(following)
+                index += 1
+            data[key] = _parse_block_scalar(block_lines, block.group(1))
+            current_key = None
+            continue
         current_key = key
         if value == "":
             data[key] = []

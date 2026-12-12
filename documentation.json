@@ -2,223 +2,223 @@
   "name": "TechnoBureau",
   "colors": {
     "light": {
-      "brand": "#4F46E5",
+      "brand": "#0D632D",
       "heading": "#0F172A",
       "text": "#334155"
     },
     "dark": {
-      "brand": "#818CF8",
+      "brand": "#3DB268",
       "heading": "#F1F5F9",
       "text": "#CBD5E1"
     }
+  },
+  "background": {
+    "color": {
+      "light": "#F7FDF9",
+      "dark": "#07130C"
+    }
+  },
+  "theme": {
+    "primaryColor": "#0D632D"
+  },
+  "icons": {
+    "library": "fontawesome"
+  },
+  "appearance": {
+    "default": "light"
   },
   "navigation": {
     "tabs": [
       {
         "tab": "Home",
         "icon": "book",
-        "pages": [],
         "path": "README",
-        "show-sidebar": false,
-        "show-toc": false,
-        "show-parent-label": false,
-        "show-page-navigation": false,
-        "ask-feedback": false,
-        "content-width": "wide"
+        "pages": [
+          {
+            "title": "Home",
+            "path": "README",
+            "show-sidebar": false,
+            "show-toc": false,
+            "show-parent-label": false,
+            "show-page-navigation": false,
+            "ask-feedback": false,
+            "content-width": "wide"
+          }
+        ]
       },
       {
         "tab": "DevOps",
+        "path": "devops",
         "pages": [
           {
-            "title": "Bruno the next evolution of git friendly api testing tool",
+            "title": "Bruno v3 - The Next Evolution in Git-Friendly API Testing",
             "path": "devops/bruno-the-next-evolution-of-git-friendly-api-testing-tool",
             "show-toc": true,
             "show-page-navigation": true
           },
           {
-            "title": "Introduction about terraform",
+            "title": "Introduction About Terraform",
             "path": "devops/introduction_about_terraform",
             "show-toc": true,
             "show-page-navigation": true
           },
           {
-            "title": "Step by step guide about docker image build",
+            "title": "Building Docker Images - A Step-by-Step Guide with Example",
             "path": "devops/step_by_step_guide_about_docker_image_build",
             "show-toc": true,
             "show-page-navigation": true
           }
-        ],
-        "path": "devops",
-        "show-toc": false,
-        "show-parent-label": false,
-        "show-page-navigation": false,
-        "ask-feedback": false,
-        "content-width": "wide"
+        ]
       },
       {
         "tab": "Kubernetes",
+        "path": "kubernetes",
         "pages": [
           {
-            "title": "Introduction about kubernetes and basics",
+            "title": "Introduction About Kubernetes",
             "path": "kubernetes/introduction_about_kubernetes_and_basics",
             "show-toc": true,
             "show-page-navigation": true
           },
           {
-            "title": "Propagate sigterm to k8s pod",
+            "title": "Propagating a SIGTERM Signal to the Main Process in a Kubernetes Pod",
             "path": "kubernetes/propagate_sigterm_to_k8s_pod",
             "show-toc": true,
             "show-page-navigation": true
           },
           {
-            "title": "Redis-cluster deployment on kubernetes",
+            "title": "Redis-Cluster Deployment on Kubernetes",
             "path": "kubernetes/redis-cluster_deployment_on_kubernetes",
             "show-toc": true,
             "show-page-navigation": true
           },
           {
-            "title": "Snooze ultra minimal webserver which does nothing",
+            "title": "Snooze Ultra Minimal Webserver for Kubernetes",
             "path": "kubernetes/snooze_ultra_minimal_webserver_which_does_nothing",
             "show-toc": true,
             "show-page-navigation": true
           }
-        ],
-        "path": "kubernetes",
-        "show-toc": false,
-        "show-parent-label": false,
-        "show-page-navigation": false,
-        "ask-feedback": false,
-        "content-width": "wide"
+        ]
       },
       {
         "tab": "Linux",
+        "path": "linux",
         "pages": [
           {
-            "title": "Booting process of computer system",
+            "title": "Understanding the Booting Process of a Computer System",
             "path": "linux/booting_process_of_computer_system",
             "show-toc": true,
             "show-page-navigation": true
           },
           {
-            "title": "Configure mysql cluster master master synchronization",
+            "title": "Configuring MySQL Cluster with Master-Master Synchronization",
             "path": "linux/configure_mysql_cluster_master_master_synchronization",
             "show-toc": true,
             "show-page-navigation": true
           },
           {
-            "title": "Filesystem overview functionality",
+            "title": "Understanding File Systems: A Comprehensive Overview and Functionality",
             "path": "linux/filesystem_overview_functionality",
             "show-toc": true,
             "show-page-navigation": true
           },
           {
-            "title": "How to disable ipv6 on centos",
+            "title": "How to Disable IPv6 on CentOS",
             "path": "linux/how_to_disable_ipv6_on_centos",
             "show-toc": true,
             "show-page-navigation": true
           },
           {
-            "title": "How to mount qcow2 image in linux",
+            "title": "How to Mount a qcow2 Disk Image",
             "path": "linux/how_to_mount_qcow2_image_in_linux",
             "show-toc": true,
             "show-page-navigation": true
           },
           {
-            "title": "Introduction about computer network",
+            "title": "Introduction to Computer Networks",
             "path": "linux/introduction_about_computer_network",
             "show-toc": true,
             "show-page-navigation": true
           },
           {
-            "title": "Linux users and groups management",
+            "title": "Users and Groups in Linux/Unix: Managing Access and Privileges for Multiple Users",
             "path": "linux/linux_users_and_groups_management",
             "show-toc": true,
             "show-page-navigation": true
           },
           {
-            "title": "Mysql high availability with keepalived and haproxy",
+            "title": "MySQL High Availability with Keepalived and HAProxy",
             "path": "linux/mysql_high_availability_with_keepalived_and_haproxy",
             "show-toc": true,
             "show-page-navigation": true
           },
           {
-            "title": "Network file system overview and configuration",
+            "title": "Network File System - A Comprehensive Guide to Sharing and Accessing Files over a Network",
             "path": "linux/network_file_system_overview_and_configuration",
             "show-toc": true,
             "show-page-navigation": true
           },
           {
-            "title": "Openssh overview and usage",
+            "title": "OpenSSH - Overview and Usage",
             "path": "linux/openssh_overview_and_usage",
             "show-toc": true,
             "show-page-navigation": true
           },
           {
-            "title": "Raid overview and functionalities",
+            "title": "RAID - Overview and Functionality",
             "path": "linux/raid_overview_and_functionalities",
             "show-toc": true,
             "show-page-navigation": true
           },
           {
-            "title": "Recursive directory list in c using linux system calls",
+            "title": "Recursive Directory Listing in C using Linux System Calls",
             "path": "linux/recursive_directory_list_in_c_using_linux_system_calls",
             "show-toc": true,
             "show-page-navigation": true
           },
           {
-            "title": "Setup gpgkey for github commit",
+            "title": "Setup GPG Key for Github Commits",
             "path": "linux/setup_gpgkey_for_github_commit",
             "show-toc": true,
             "show-page-navigation": true
           },
           {
-            "title": "Tcp keepalive configuration guide",
+            "title": "TCP Keepalive - Configuration Guide",
             "path": "linux/tcp_keepalive_configuration_guide",
             "show-toc": true,
             "show-page-navigation": true
           },
           {
-            "title": "Understanding swap in linux",
+            "title": "Understanding so_keepalive in Nginx: The Definitive Guide",
+            "path": "linux/understanding_so_keepalive_the_definitive_guide",
+            "show-toc": true,
+            "show-page-navigation": true
+          },
+          {
+            "title": "Understanding Swap Space in Linux: Functionality, Benefits, and Recommended Allocation",
             "path": "linux/understanding_swap_in_linux",
             "show-toc": true,
             "show-page-navigation": true
           },
           {
-            "title": "Useful commands with find utility",
+            "title": "Useful Commands Using the Find Utility in Linux",
             "path": "linux/useful_commands_with_find_utility",
             "show-toc": true,
             "show-page-navigation": true
-          },
-          {
-            "title": "Understanding so_keepalive - The Definitive Guide",
-            "path": "linux/understanding_so_keepalive_the_definitive_guide",
-            "show-toc": true,
-            "show-page-navigation": true
           }
-        ],
-        "path": "linux",
-        "show-toc": false,
-        "show-parent-label": false,
-        "show-page-navigation": false,
-        "ask-feedback": false,
-        "content-width": "wide"
+        ]
       },
       {
         "tab": "Career",
+        "path": "career",
         "pages": [
           {
-            "title": "Tell me about yourself",
+            "title": "Tell Me About Yourself",
             "path": "career/tell_me_about_yourself",
             "show-toc": true,
             "show-page-navigation": true
           }
-        ],
-        "path": "career",
-        "show-toc": false,
-        "show-parent-label": false,
-        "show-page-navigation": false,
-        "ask-feedback": false,
-        "content-width": "wide"
+        ]
       }
     ]
   },
@@ -235,11 +235,16 @@
       "mcp"
     ]
   },
-  "favicon": "https://blob-cdn.documentation.ai/org-ccd4d7b0-3c34-4e0d-ab8b-3ca7ee7105b8/doc-ce9b87ea-bace-4c61-8f17-3afcb945adad/1777810220105-tkwnxwrmvo8-android-chrome-512x512.png?fm=auto&auto=compress%2Cformat",
-  "description": "We offer a wealth of information, news, and insights into the ever-evolving world of technology. Whether you are a tech enthusiast, professional, or simply curious about the latest trends, TechnoBureau provides you with a one-stop hub to stay up-to-date and explore the fascinating realm of innovation.",
+  "favicon": "https://technobureau.com/favicon.ico",
+  "seo": {
+    "description": "We offer a wealth of information, news, and insights into the ever-evolving world of technology. Whether you are a tech enthusiast, professional, or simply curious about the latest trends, TechnoBureau provides you with a one-stop hub to stay up-to-date and explore the fascinating realm of innovation."
+  },
   "customCss": [
     {
       "src": "styles/custom.css"
+    },
+    {
+      "src": "styles/fern-theme.css"
     },
     {
       "src": "styles/giscus.css"
@@ -254,6 +259,9 @@
     },
     {
       "src": "scripts/article-pagination.js"
+    },
+    {
+      "src": "scripts/fern-theme.js"
     }
   ],
   "fonts": {

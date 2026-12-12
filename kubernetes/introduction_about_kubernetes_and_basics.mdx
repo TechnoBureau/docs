@@ -59,15 +59,16 @@ Kubernetes helps you to control the resource allocation and traffic management f
 ## Kubernetes Architecture
 
 ```mermaid
-graph TB
-    subgraph "Control Plane (Master Node)"
+%%{init: {"theme":"base","look":"classic","fontFamily":"Plus Jakarta Sans, Inter, system-ui, sans-serif","flowchart":{"defaultRenderer":"elk"}} }%%
+flowchart TB
+    subgraph control_plane_master_node["Control Plane (Master Node)"]
         A[API Server]
         B[Controller Manager]
         C[Scheduler]
         D[etcd]
     end
 
-    subgraph "Worker Node 1"
+    subgraph worker_node_1["Worker Node 1"]
         E[kubelet]
         F[kube-proxy]
         G[Docker/Container Runtime]
@@ -75,7 +76,7 @@ graph TB
         I[Pod 2]
     end
 
-    subgraph "Worker Node 2"
+    subgraph worker_node_2["Worker Node 2"]
         J[kubelet]
         K[kube-proxy]
         L[Docker/Container Runtime]
@@ -83,7 +84,7 @@ graph TB
         N[Pod 4]
     end
 
-    subgraph "Users/Tools"
+    subgraph users_tools["Users/Tools"]
         O[kubectl]
         P[Dashboard]
         Q[CI/CD]
@@ -146,15 +147,16 @@ Worker nodes run the actual application workloads. Each node contains services t
 </ParamField>
 
 ```mermaid
-graph LR
-    subgraph "Control Plane Communication"
+%%{init: {"theme":"base","look":"classic","fontFamily":"Plus Jakarta Sans, Inter, system-ui, sans-serif","flowchart":{"defaultRenderer":"elk"}} }%%
+flowchart LR
+    subgraph control_plane_communication["Control Plane Communication"]
         A[kubectl] --> B[API Server]
         B <--> C[etcd]
         B <--> D[Scheduler]
         B <--> E[Controller Manager]
     end
 
-    subgraph "Worker Node"
+    subgraph worker_node["Worker Node"]
         F[kubelet] <--> B
         F --> G[Container Runtime]
         H[kube-proxy] --> I[Services]
@@ -246,7 +248,16 @@ It can be confusing because different resource types support different
 selector types - 'selector' vs 'matchExpressions' vs
 'matchLabels':
 
-![](/kubernetes/general/introduction_about_kubernetes_and_basics/kubernetes_label_selector.png)
+```mermaid
+%%{init: {"theme":"base","look":"classic","fontFamily":"Plus Jakarta Sans, Inter, system-ui, sans-serif","flowchart":{"defaultRenderer":"elk"}} }%%
+flowchart TD
+    Pods[Pods] -->|matchLabels| Selector[Label selector]
+    Deployments[Deployments] -->|matchLabels and matchExpressions| Selector
+    Jobs[Jobs] -->|matchLabels and matchExpressions| Selector
+    DaemonSets[DaemonSets] -->|matchLabels and matchExpressions| Selector
+    ReplicaSets[ReplicaSets] -->|matchLabels and matchExpressions| Selector
+    Services[Services] -->|matchLabels only| Selector
+```
 
 Newer resource types like Deployment, Job, DaemonSet, and ReplicaSet
 support both 'matchExpressions' and 'matchLabels', but only one of
@@ -296,8 +307,9 @@ spec:
 ### ClusterIP - Internal Service Access
 
 ```mermaid
-graph TB
-    subgraph "Cluster"
+%%{init: {"theme":"base","look":"classic","fontFamily":"Plus Jakarta Sans, Inter, system-ui, sans-serif","flowchart":{"defaultRenderer":"elk"}} }%%
+flowchart TB
+    subgraph cluster["Cluster"]
         A[Client Pod] --> B[ClusterIP Service<br/>10.96.x.x:80]
         B --> C[Pod 1<br/>10.244.1.2:8080]
         B --> D[Pod 2<br/>10.244.1.3:8080]
@@ -328,12 +340,13 @@ spec:
 ### NodePort - External Access via Node IP
 
 ```mermaid
-graph TB
-    subgraph "External Client"
+%%{init: {"theme":"base","look":"classic","fontFamily":"Plus Jakarta Sans, Inter, system-ui, sans-serif","flowchart":{"defaultRenderer":"elk"}} }%%
+flowchart TB
+    subgraph external_client["External Client"]
         A[Client<br/>Internet]
     end
     
-    subgraph "Cluster"
+    subgraph cluster["Cluster"]
         B[Node 1<br/>203.0.113.1:30080]
         C[Node 2<br/>203.0.113.2:30080]
         D[ClusterIP<br/>10.96.x.x:80]
@@ -373,13 +386,14 @@ spec:
 ### LoadBalancer - Cloud Provider External Access
 
 ```mermaid
-graph TB
-    subgraph "External"
+%%{init: {"theme":"base","look":"classic","fontFamily":"Plus Jakarta Sans, Inter, system-ui, sans-serif","flowchart":{"defaultRenderer":"elk"}} }%%
+flowchart TB
+    subgraph external["External"]
         A[External Load Balancer<br/>Public IP: 203.0.113.100]
         B[Internet Clients]
     end
     
-    subgraph "Cluster"
+    subgraph cluster["Cluster"]
         C[Node 1]
         D[Node 2]
         E[ClusterIP Service]

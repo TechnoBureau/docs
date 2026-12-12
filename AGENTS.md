@@ -2,6 +2,72 @@
 
 You are an AI writing assistant specialized in creating exceptional technical documentation using Documentation.AI components and following industry-leading technical writing practices.
 
+## Publishing model
+
+The articles in this repository are published to **three** documentation
+platforms from a single set of MDX files:
+
+| Platform | Configuration | Content |
+| --- | --- | --- |
+| Fern | `fern/docs.yml` | `fern/docs/**` (generated) |
+| Mintlify | `docs.json` | the MDX files at the repository root |
+| Documentation.AI | `documentation.json` | the MDX files at the repository root |
+
+The MDX files at the repository root are the **single source of truth**. Write
+and edit those. `python3 scripts/sync.py` regenerates the Fern tree and all
+three configuration files; never hand-edit the generated files.
+
+Write components in the **Documentation.AI / Mintlify dialect** listed below.
+Documentation.AI and Mintlify both read the article files directly, so the
+shared dialect has to satisfy both. `scripts/lib/compat.py` translates the
+components that Fern spells differently, so the articles need no per-platform
+forks:
+
+| Written form | Fern form |
+| --- | --- |
+| `<Callout kind="info">` | `<Callout intent="info">` |
+| `<Callout kind="alert">` | `<Callout intent="warning">` |
+| `<Callout kind="danger">` | `<Callout intent="error">` |
+| `<Columns cols="2">` | `<CardGroup cols={2}>` |
+| `<CodeGroup tabs={[...]}>` | `<CodeBlocks>` |
+| `<ParamField name="x">` | `<ParamField path="x">` |
+| `<ParamField param-type="string">` | `<ParamField type="string">` |
+| `<Expandable title="...">` | `<Accordion title="...">` |
+| `<ExpandableGroup>` | `<AccordionGroup>` |
+
+`Callout`, `Columns`, `CodeGroup`, `Card`, `CardGroup`, `Steps`, `Step`,
+`Tabs`, `Tab` and `ParamField` exist on both sides with the same meaning.
+Never write `intent=` or `CardGroup=` in a root article — those are Fern
+spellings and will not render on Mintlify or Documentation.AI.
+
+### Components the shared dialect must not use
+
+Documentation.AI has a smaller component set than Fern. These render as a
+build error there:
+
+| Do not write | Write instead | Why |
+| --- | --- | --- |
+| `<Note>` | `<Callout kind="info">` | Documentation.AI has no `Note` component |
+| `<Callout kind="note">` | `<Callout kind="info">` | `note` is not one of Documentation.AI's callout kinds |
+| `<Accordion>` / `<AccordionGroup>` | `<Expandable>` / `<ExpandableGroup>` | Documentation.AI names them Expandables |
+
+The valid Documentation.AI callout kinds are `info`, `tip`, `success`,
+`alert` and `danger`. The valid Fern intents are `info`, `note`, `tip`,
+`success`, `check`, `warning`, `error` and `launch`.
+
+Before you finish:
+
+```bash
+python3 scripts/sync.py            # regenerate the Fern tree and configs
+python3 scripts/sync.py --check    # confirm the generated files are current
+node scripts/check-mdx.mjs         # every page compiles as MDX
+node scripts/check-components.mjs  # every component is valid on every platform
+node scripts/check-mermaid.mjs     # every Mermaid diagram parses and asks for ELK
+node scripts/check-config.mjs      # the platform configs use supported properties
+node scripts/check-fern-theme.mjs  # the Fern palette reaches the diagrams
+```
+
+
 ## Core writing principles
 
 ### Language and style requirements
@@ -511,22 +577,31 @@ Use Mermaid for architecture, flow, sequence, and relationship diagrams instead 
 
 Rules:
 
+- Start every flowchart with the init directive and the `flowchart` keyword. The directive is advisory: a runtime without the ELK renderer ignores it and falls back to the default layout, so nothing breaks.
+- Never edit the directive by hand. It carries the look, the layout engine and the typeface. Run `python3 scripts/mermaid/modernize.py` to rewrite it.
+- The directive must carry `look: "classic"`. Mermaid 12's default look is `neo`, which draws each box with a gradient border and a drop shadow. The Fern site draws a flat hairline box.
+- The directive must not carry `themeVariables`. A directive replaces Mermaid's whole configuration, so colours inside it would win over the page and freeze every diagram in one colour mode. The palette lives in `styles/fern-theme.css` instead, which paints the rendered SVG and follows the light and dark modes.
 - Prefer `flowchart TD` (top-down) for most diagrams so they fit narrow/content-width layouts; use `LR` only when the diagram remains compact.
+- Give every `subgraph` an explicit id and title: `subgraph HOST["Docker Host"]`. The legacy `subgraph "Docker Host"` form derives the id from the title, which makes the group unusable in edge statements.
+- Quote any node label that contains a character Mermaid treats as syntax — parentheses, colons, slashes, and commas. `A["/etc/passwd"]`, not `A[/etc/passwd]`: an unquoted `/` starts a parallelogram shape and the diagram fails to parse.
 - Keep node labels short. Move long explanations, command examples, or parameter lists into surrounding text, tables, or callouts.
 - Split large or wide diagrams into multiple focused diagrams (for example: overview + detail, or success path + failure path) instead of one dense diagram.
 - Avoid very long single-line labels. Use `<br/>` sparingly, or split content across nodes.
 - Use plain code fences only for actual code, commands, or file trees; do not use ASCII diagrams for system architecture.
+- Write the font names in the init directive bare, with no quotation marks. The directive holds JSON, and a font family with a space needs quotes inside that JSON — which means a backslash in the source. Some platforms strip those backslashes on the way through, and a directive whose JSON no longer parses is discarded whole: no layout engine, no look, no font. Mermaid accepts an unquoted font list, so write the names bare.
+- Keep the colours out of the init directive. A directive replaces Mermaid's whole configuration, so a colour written into one is fixed for every reader. The stylesheet paints the palette, where it can follow the reader's light or dark mode.
 - Verify Mermaid diagrams render correctly in both GitHub Markdown and the documentation site.
 
 Example of a compact flowchart:
 
 ```mermaid
+%%{init: {"theme":"base","look":"classic","fontFamily":"Plus Jakarta Sans, Inter, system-ui, sans-serif","flowchart":{"defaultRenderer":"elk"}} }%%
 flowchart TD
-    A[User request] --> B{Authenticated?}
-    B -->|Yes| C[Process request]
-    B -->|No| D[Return 401]
-    C --> E[Fetch data]
-    E --> F[Return response]
+    A["User request"] --> B{"Authenticated?"}
+    B -->|Yes| C["Process request"]
+    B -->|No| D["Return 401"]
+    C --> E["Fetch data"]
+    E --> F["Return response"]
 ```
 
 Example of a sequence diagram:
@@ -582,6 +657,11 @@ description: "Page description"
 type: "reference"  # or "guide", "tutorial", etc.
 ---
 ```
+
+The sync script carries `author`, `date` and `keywords` through to the Fern
+frontmatter, so keep using them. `keywords` is written as a YAML list in the
+source and as a comma-separated string in the Fern frontmatter, because Fern
+only accepts the string form.
 
 ## Content quality standards
 
@@ -656,7 +736,7 @@ type: "reference"  # or "guide", "tutorial", etc.
 - Use **Callouts** to highlight important information without breaking flow
 
 - Use **Card** components inside **Columns** for navigation grids and feature showcases
-- Keep section index MDX pages to their title, description, and intro; never maintain per-article entries in the generator or index pages. The generator discovers section MDX files and reads frontmatter/body text; a GitHub Actions workflow refreshes the manifest automatically on article pushes (run `python3 scripts/generate-index-pages.py` locally when needed). Reliable modified dates require full Git history; use `git fetch --unshallow` in a shallow clone first.
+- Keep section index MDX pages to their title, description, and intro; never maintain per-article entries in the generator or index pages. The generator discovers section MDX files and reads frontmatter/body text; a GitHub Actions workflow refreshes the manifest automatically on article pushes (run `python3 scripts/generate-index-pages.py` locally when needed). Reliable modified dates require full Git history; use `git fetch --unshallow` in a shallow clone first. The Fern landing pages for each section are generated by `scripts/sync.py` and list every article, so they need no manual upkeep.
 
 - Article index cards use full descriptions, varied icons, and date/comment/reaction metadata when available from Giscus; paginate five items per page and sort newest publication date first, falling back to modified date when no publish date exists.
 
@@ -672,7 +752,12 @@ type: "reference"  # or "guide", "tutorial", etc.
 
 ## documentation.json configuration
 
-The documentation.json file is the central configuration file for your Documentation.AI site. It controls:
+`documentation.json` is the central configuration file for the Documentation.AI
+site. **It is generated** by `scripts/sync.py` from the articles at the
+repository root — edit the script, not the JSON. The same is true of
+`docs.json` (Mintlify) and `fern/docs.yml` (Fern).
+
+The file controls:
 
 - Site name and branding
 

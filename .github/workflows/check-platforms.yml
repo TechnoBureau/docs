@@ -1,0 +1,58 @@
+name: check-platforms
+
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v5
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v5
+        with:
+          node-version: "24"
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.x"
+
+      - name: Install dependencies
+        run: npm install
+
+      - name: Check the generated platform files are up to date
+        run: python3 scripts/sync.py --check
+
+      - name: Compile every MDX page
+        run: node scripts/check-mdx.mjs
+
+      - name: Check the components each platform supports
+        run: node scripts/check-components.mjs
+
+      - name: Check that every Mermaid diagram parses
+        run: node scripts/check-mermaid.mjs
+
+      - name: Check the platform configuration files
+        run: node scripts/check-config.mjs
+
+      - name: Check that the Fern palette reaches the diagrams
+        run: node scripts/check-fern-theme.mjs
+
+      - name: Install the Mintlify CLI
+        run: npm install -g mintlify@4.2.1199
+
+      - name: Validate the Mintlify pages
+        run: |
+          mintlify validate \
+            --files "devops/**/*.mdx" \
+            --files "kubernetes/**/*.mdx" \
+            --files "linux/**/*.mdx" \
+            --files "career/**/*.mdx" \
+            --files "*.mdx" \
+            --no-build

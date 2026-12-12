@@ -1,0 +1,250 @@
+---
+title: Introduction to Computer Networks
+description: "A comprehensive guide to computer networks covering topology, nodes, devices, and data transmission fundamentals."
+keywords: "network, linux, computer network, about network"
+slug: introduction_about_computer_network
+fern-metadata:
+  author: Ganapathi Chidambaram
+  date: 2023-03-22
+---
+## What is a Computer Network?
+
+A **computer network** (or data network) is a telecommunications network that allows computers to exchange data. In computer networks, networked computing devices pass data to each other along different data connections using encoding and decoding standards.
+
+<Callout intent="info">
+  **Network Nodes** are devices that originate, route, and terminate data. They include hosts (PCs, phones, servers) and networking hardware (routers, switches).
+</Callout>
+
+### Network Applications
+
+<CardGroup cols={2}>
+  <Card title="Web Access" href="#" icon="globe" horizontal="false">
+    Access to World Wide Web and web-based applications.
+  </Card>
+
+  <Card title="Resource Sharing" href="#" icon="share-nodes" horizontal="false">
+    Shared use of servers, printers, storage, and applications.
+  </Card>
+
+  <Card title="Communication" href="#" icon="comment-dots" horizontal="false">
+    Email, instant messaging, video calls, and conferencing.
+  </Card>
+
+  <Card title="Distributed Computing" href="#" icon="microchip" horizontal="false">
+    Computing resources across network to accomplish tasks.
+  </Card>
+</CardGroup>
+
+## Network Packets
+
+A **network packet** is a formatted unit of data carried by a packet-switched network. When data is formatted into packets, the bandwidth can be better shared among users compared to circuit-switched networks.
+
+```mermaid
+%%{init: {"theme":"base","look":"classic","fontFamily":"Plus Jakarta Sans, Inter, system-ui, sans-serif","flowchart":{"defaultRenderer":"elk"}} }%%
+flowchart LR
+    A[Data] --> B[Segmentation]
+    B --> C[Packet 1]
+    B --> D[Packet 2]
+    B --> E[Packet 3]
+    C --> F[Header + Payload]
+    D --> G[Header + Payload]
+    E --> H[Header + Payload]
+    F --> I[Transmission]
+    G --> I
+    H --> I
+    I --> J[Reassembly]
+    J --> K[Original Data]
+
+```
+
+<ParamField path="header" type="bytes" required={true} deprecated={false}>
+  Contains control information: source/destination addresses, error detection codes, sequencing information.
+</ParamField>
+
+<ParamField path="payload" type="bytes" required={true} deprecated={false}>
+  The actual user data being transmitted between network nodes.
+</ParamField>
+
+<ParamField path="trailer" type="bytes" required={false} deprecated={false}>
+  Optional footer containing error-checking data (CRC, checksum).
+</ParamField>
+
+## Network Topology
+
+**Network topology** is the arrangement of elements (links, nodes, etc.) of a computer network. It can be depicted physically or logically:
+
+- **Physical Topology** - Placement of components, device locations, cable installation
+- **Logical Topology** - How data flows within the network, regardless of physical design
+
+### Common Network Topologies
+
+<Tabs>
+  <Tab title="Bus" icon="minus">
+    All nodes connected to a common backbone cable. Used in early Ethernet (10BASE5, 10BASE2). Simple but single point of failure.
+
+    Here are each of the topologies split into standalone Mermaid diagrams (one per graph):
+
+```mermaid
+%%{init: {"theme":"base","look":"classic","fontFamily":"Plus Jakarta Sans, Inter, system-ui, sans-serif","flowchart":{"defaultRenderer":"elk"}} }%%
+flowchart TB
+    A1[Node1] --- A2[Node2] --- A3[Node3] --- A4[Node4]
+```
+  </Tab>
+
+  <Tab title="Star" icon="star">
+    All nodes connected to a central hub/switch. Common in Wireless LANs and modern Ethernet. Easy to manage, hub is single point of failure.
+```mermaid
+%%{init: {"theme":"base","look":"classic","fontFamily":"Plus Jakarta Sans, Inter, system-ui, sans-serif","flowchart":{"defaultRenderer":"elk"}} }%%
+flowchart TB
+    B1[Central Hub] --- B2[Node1]
+    B1 --- B3[Node2]
+    B1 --- B4[Node3]
+    B1 --- B5[Node4]
+```
+  </Tab>
+
+  <Tab title="Ring" icon="circle">
+    Each node connected to left and right neighbors. Used in FDDI. Data travels in one direction.
+
+```mermaid
+%%{init: {"theme":"base","look":"classic","fontFamily":"Plus Jakarta Sans, Inter, system-ui, sans-serif","flowchart":{"defaultRenderer":"elk"}} }%%
+flowchart TB
+    C1[Node1] --- C2[Node2]
+    C2 --- C3[Node3]
+    C3 --- C4[Node4]
+    C4 --- C1
+```
+  </Tab>
+
+  <Tab title="Mesh" icon="grip">
+    Nodes connected to multiple neighbors. Provides redundancy and fault tolerance. Expensive due to many connections.
+```mermaid
+%%{init: {"theme":"base","look":"classic","fontFamily":"Plus Jakarta Sans, Inter, system-ui, sans-serif","flowchart":{"defaultRenderer":"elk"}} }%%
+flowchart TB
+    D1[Node1] --- D2[Node2]
+    D1 --- D3[Node3]
+    D1 --- D4[Node4]
+    D2 --- D3
+    D2 --- D4
+    D3 --- D4
+```
+  </Tab>
+
+  <Tab title="Tree" icon="code-branch">
+    Hierarchical arrangement of nodes. Scalable and easy to expand. Root node failure affects entire network.
+
+```mermaid
+%%{init: {"theme":"base","look":"classic","fontFamily":"Plus Jakarta Sans, Inter, system-ui, sans-serif","flowchart":{"defaultRenderer":"elk"}} }%%
+flowchart TB
+    E1[Root] --- E2[Branch1]
+    E1 --- E3[Branch2]
+    E2 --- E4[Leaf1]
+    E2 --- E5[Leaf2]
+    E3 --- E6[Leaf3]
+```
+  </Tab>
+</Tabs>
+
+## Network Nodes and Devices
+
+A **node** is a connection point, redistribution point, or communication endpoint in a network. Physical network nodes are active electronic devices capable of sending, receiving, or forwarding information.
+
+### Network Device Types
+
+```mermaid
+%%{init: {"theme":"base","look":"classic","fontFamily":"Plus Jakarta Sans, Inter, system-ui, sans-serif","flowchart":{"defaultRenderer":"elk"}} }%%
+flowchart TD
+    subgraph L1["Layer 1 - Physical"]
+        direction LR
+        A["Repeaters"]
+        B["Hubs"]
+    end
+
+    subgraph L2["Layer 2 - Data Link"]
+        direction LR
+        C["Bridges"]
+        D["Switches"]
+    end
+
+    subgraph L3["Layer 3 - Network"]
+        E["Routers"]
+    end
+
+    subgraph Other["Other devices"]
+        direction LR
+        F["Modems"]
+        G["Firewalls"]
+        H["NIC cards"]
+    end
+
+    L1 --> L2 --> L3
+    F --> L3
+    G -.-> L3
+    H -.-> L1
+```
+
+<ParamField path="network-interface" type="hardware" required={true} deprecated={false}>
+  Network Interface Controller (NIC) provides physical connection to network. Has unique MAC address (6 octets) for Ethernet networks.
+</ParamField>
+
+<ParamField path="repeater" type="hardware" required={false} deprecated={false}>
+  Receives, cleans, and regenerates signals to extend network distance. Works at Physical Layer (Layer 1).
+</ParamField>
+
+<ParamField path="hub" type="hardware" required={false} deprecated={false}>
+  Multi-port repeater. Broadcasts incoming data to all ports. Mostly obsolete, replaced by switches.
+</ParamField>
+
+<ParamField path="bridge" type="hardware" required={false} deprecated={false}>
+  Connects and filters traffic between network segments at Data Link Layer (Layer 2). Types: Local, Remote, Wireless.
+</ParamField>
+
+<ParamField path="switch" type="hardware" required={true} deprecated={false}>
+  Forwards and filters Layer 2 datagrams based on MAC addresses. Learns MAC-to-port mappings. More efficient than hubs.
+</ParamField>
+
+<ParamField path="router" type="hardware" required={true} deprecated={false}>
+  Forwards packets between networks using Layer 3 (IP) addresses. Uses routing tables for path determination.
+</ParamField>
+
+<ParamField path="modem" type="hardware" required={false} deprecated={false}>
+  Modulates/demodulates signals for transmission over analog media (telephone lines). DSL technology example.
+</ParamField>
+
+<ParamField path="firewall" type="security" required={true} deprecated={false}>
+  Controls network security and access rules. Rejects unauthorized access while allowing recognized sources.
+</ParamField>
+
+## OSI Model and Device Layers
+
+```mermaid
+%%{init: {"theme":"base","look":"classic","fontFamily":"Plus Jakarta Sans, Inter, system-ui, sans-serif","flowchart":{"defaultRenderer":"elk"}} }%%
+flowchart TB
+    subgraph application_layers["Application Layers"]
+        A7[Layer 7 - Application]
+        A6[Layer 6 - Presentation]
+        A5[Layer 5 - Session]
+    end
+
+    subgraph transport_layers["Transport Layers"]
+        A4[Layer 4 - Transport]
+    end
+
+    subgraph network_layers["Network Layers"]
+        A3[Layer 3 - Network<br/>Routers]
+        A2[Layer 2 - Data Link<br/>Switches, Bridges]
+        A1[Layer 1 - Physical<br/>Hubs, Repeaters, Cables]
+    end
+
+    A7 --> A6
+    A6 --> A5
+    A5 --> A4
+    A4 --> A3
+    A3 --> A2
+    A2 --> A1
+
+```
+
+<Callout intent="tip">
+  Understanding which layer each device operates at helps in troubleshooting network issues and designing efficient network architectures.
+</Callout>

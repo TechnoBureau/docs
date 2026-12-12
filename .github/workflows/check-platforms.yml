@@ -41,7 +41,7 @@ jobs:
       - name: Check the platform configuration files
         run: node scripts/check-config.mjs
 
-      - name: Check that the Fern palette reaches the diagrams
+      - name: Check that the diagrams use the Fern layout and curve
         run: node scripts/check-fern-theme.mjs
 
       - name: Install the Mintlify CLI

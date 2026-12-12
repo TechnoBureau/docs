@@ -31,9 +31,11 @@
     var blocks = document.querySelectorAll("pre.mermaid");
     if (!blocks.length) return;
 
-    // Match the published sites. The diagram source asks for the ELK
-    // layout engine; the colours come from the stylesheet, which is what
-    // lets a diagram follow the light or dark mode.
+    // Match the published sites. The layout and the curve are set here,
+    // once, so no diagram needs its own directive. The Fern site draws
+    // with Mermaid 11, whose default is Dagre with a smooth bezier
+    // curve; Mermaid 12 prefers ELK, which rounds its corners and
+    // ignores the curve setting, so the two platforms would disagree.
     window.mermaid.initialize({
       startOnLoad: false,
       theme: "base",
@@ -44,6 +46,7 @@
       // does. Mermaid 12's default look is "neo", which adds a gradient
       // border and a drop shadow.
       look: "classic",
+      layout: "dagre",
       flowchart: { htmlLabels: true, curve: "basis", useMaxWidth: true },
     });
 

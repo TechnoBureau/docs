@@ -577,10 +577,11 @@ Use Mermaid for architecture, flow, sequence, and relationship diagrams instead 
 
 Rules:
 
-- Start every flowchart with the init directive and the `flowchart` keyword. The directive is advisory: a runtime without the ELK renderer ignores it and falls back to the default layout, so nothing breaks.
-- Never edit the directive by hand. It carries the look, the layout engine and the typeface. Run `python3 scripts/mermaid/modernize.py` to rewrite it.
+- Start every flowchart with the init directive and the `flowchart` keyword.
+- Never edit the directive by hand. It carries the look and the typeface. Run `python3 scripts/mermaid/modernize.py` to rewrite it.
 - The directive must carry `look: "classic"`. Mermaid 12's default look is `neo`, which draws each box with a gradient border and a drop shadow. The Fern site draws a flat hairline box.
-- The directive must not carry `themeVariables`. A directive replaces Mermaid's whole configuration, so colours inside it would win over the page and freeze every diagram in one colour mode. The palette lives in `styles/fern-theme.css` instead, which paints the rendered SVG and follows the light and dark modes.
+- The directive must not carry `themeVariables`. A directive replaces Mermaid's whole configuration, so colours inside it would win over the page and freeze every diagram in one colour mode. The colours are left to the platform.
+- The directive must not carry `layout` or `defaultRenderer`. The layout and the curve are set once, globally, in `scripts/fern-theme.js`: the Fern site draws with Mermaid 11, whose default is Dagre with a smooth bezier curve, while Mermaid 12 defaults to ELK, which rounds its corners and ignores the `curve` setting. A directive that pins the layout would quietly disagree with the rest of the site.
 - Prefer `flowchart TD` (top-down) for most diagrams so they fit narrow/content-width layouts; use `LR` only when the diagram remains compact.
 - Give every `subgraph` an explicit id and title: `subgraph HOST["Docker Host"]`. The legacy `subgraph "Docker Host"` form derives the id from the title, which makes the group unusable in edge statements.
 - Quote any node label that contains a character Mermaid treats as syntax — parentheses, colons, slashes, and commas. `A["/etc/passwd"]`, not `A[/etc/passwd]`: an unquoted `/` starts a parallelogram shape and the diagram fails to parse.
@@ -588,14 +589,14 @@ Rules:
 - Split large or wide diagrams into multiple focused diagrams (for example: overview + detail, or success path + failure path) instead of one dense diagram.
 - Avoid very long single-line labels. Use `<br/>` sparingly, or split content across nodes.
 - Use plain code fences only for actual code, commands, or file trees; do not use ASCII diagrams for system architecture.
-- Write the font names in the init directive bare, with no quotation marks. The directive holds JSON, and a font family with a space needs quotes inside that JSON — which means a backslash in the source. Some platforms strip those backslashes on the way through, and a directive whose JSON no longer parses is discarded whole: no layout engine, no look, no font. Mermaid accepts an unquoted font list, so write the names bare.
-- Keep the colours out of the init directive. A directive replaces Mermaid's whole configuration, so a colour written into one is fixed for every reader. The stylesheet paints the palette, where it can follow the reader's light or dark mode.
+- Write the font names in the init directive bare, with no quotation marks. The directive holds JSON, and a font family with a space needs quotes inside that JSON — which means a backslash in the source. Some platforms strip those backslashes on the way through, and a directive whose JSON no longer parses is discarded whole: no look, no font. Mermaid accepts an unquoted font list, so write the names bare.
+- Keep the colours out of the init directive. A directive replaces Mermaid's whole configuration, so a colour written into one is fixed for every reader.
 - Verify Mermaid diagrams render correctly in both GitHub Markdown and the documentation site.
 
 Example of a compact flowchart:
 
 ```mermaid
-%%{init: {"theme":"base","look":"classic","fontFamily":"Plus Jakarta Sans, Inter, system-ui, sans-serif","flowchart":{"defaultRenderer":"elk"}} }%%
+%%{init: {"theme":"base","look":"classic","fontFamily":"Plus Jakarta Sans, Inter, system-ui, sans-serif"} }%%
 flowchart TD
     A["User request"] --> B{"Authenticated?"}
     B -->|Yes| C["Process request"]

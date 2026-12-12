@@ -16,14 +16,12 @@ Three changes are applied to every flowchart diagram:
    edge they describe.
 
    The directive replaces Mermaid's whole configuration, so it is kept as
-   small as possible: only the layout engine and the Fern typeface. The
-   colours live in ``styles/fern-theme.css``, which restyles the rendered
-   SVG and therefore follows the reader's light or dark mode. Pinning the
-   colours in the directive would freeze every diagram in one mode.
-
-   The ELK part is advisory: a release without the ELK renderer ignores it
-   and falls back to Dagre, so the diagram still renders -- it just keeps
-   the previous layout.
+   small as possible: the classic look and the Fern typeface. The layout
+   and the curve are set once, globally, in ``scripts/fern-theme.js``, so
+   that every diagram is drawn the way the Fern site draws it without
+   each one carrying its own copy. The colours are left to the platform:
+   pinning them in the directive would freeze every diagram in one
+   colour mode.
 
 Only ``flowchart`` diagrams are touched. ``sequenceDiagram`` blocks are
 left alone: they have no layout engine to configure.
@@ -56,34 +54,30 @@ ROOT = Path(__file__).resolve().parent.parent.parent
 #: directive survives either way.
 FERN_FONT = "Plus Jakarta Sans, Inter, system-ui, sans-serif"
 
-#: The directive that asks Mermaid for the look and the layout the Fern
-#: site uses.
+#: The directive that asks Mermaid for the look the Fern site uses.
 #:
-#: Three things live here:
+#: Two things live here:
 #:
-#: * the ELK layout engine, because Dagre -- Mermaid's default layout
-#:   engine -- lays the diagram out differently from the Fern site;
 #: * the classic look, because Mermaid 12's default look is "neo", which
 #:   draws the boxes with a gradient border and a drop shadow. The Fern
 #:   site draws a flat hairline box, and so does the classic look;
 #: * the typeface, so a label matches the text around it.
 #:
-#: The colours deliberately stay out of it. A directive replaces Mermaid's
-#: whole configuration, so anything put in it wins over the hosting page,
-#: and colours here would freeze every diagram in one colour mode. The
-#: colours are applied by ``styles/fern-theme.css`` instead, which
-#: restyles the rendered SVG and therefore follows the reader's light or
-#: dark mode.
+#: The layout and the curve deliberately stay out of it. The Fern site
+#: draws its diagrams with Mermaid 11, whose default layout is Dagre
+#: with a smooth bezier curve; Mermaid 12 changed the default to ELK,
+#: which rounds its corners and ignores the curve setting. The layout is
+#: therefore set once, globally, in ``scripts/fern-theme.js``, so the two
+#: platforms agree and no diagram needs its own copy.
 #:
-#: The ELK part is advisory: a release without the ELK renderer ignores it
-#: and falls back to Dagre, so the diagram still renders -- it just keeps
-#: the previous layout.
+#: The colours stay out of it too. A directive replaces Mermaid's whole
+#: configuration, so anything put in it wins over the hosting page, and
+#: colours here would freeze every diagram in one colour mode.
 ELK_DIRECTIVE = "%%{init: " + json.dumps(
     {
         "theme": "base",
         "look": "classic",
         "fontFamily": FERN_FONT,
-        "flowchart": {"defaultRenderer": "elk"},
     },
     separators=(",", ":"),
 ) + " }%%"

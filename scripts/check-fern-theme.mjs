@@ -1,21 +1,26 @@
 #!/usr/bin/env node
 /**
- * Check that the Fern palette actually reaches a rendered Mermaid diagram.
+ * Check that a diagram is drawn the way the Fern site draws it.
  *
- * A Mermaid diagram renders into its own SVG, with its own stylesheet
- * inside it. Those rules are scoped to the diagram and name the diagram
- * by id, so a page stylesheet cannot override them on specificity alone
- * -- `styles/fern-theme.css` uses `!important` to win.
+ * The Fern site renders with Mermaid 11, whose default layout is Dagre
+ * with a smooth bezier curve. Mermaid 12 changed the default layout to
+ * ELK, and ELK draws its own rounded corners: under ELK the `curve`
+ * setting is ignored, so `curve: "step"` and `curve: "basis"` make no
+ * difference at all and the two platforms draw the same source
+ * differently.
  *
- * This check proves two things:
+ * The layout and the curve are therefore set globally, once, in the
+ * runtime script and in the preview. This check proves three things:
  *
- *   1. the page stylesheet wins the cascade, so the diagram is painted in
- *      the Fern palette rather than Mermaid's default yellow;
- *   2. the palette follows the light and dark modes, so a reader who
- *      switches the site to dark mode gets a dark diagram.
+ *   1. the global settings really are in place, so a diagram gets them
+ *      whether or not it carries its own directive;
+ *   2. a diagram really is drawn with Dagre and a smooth curve, so it
+ *      matches the Fern site rather than ELK's rounded corners;
+ *   3. a diagram label keeps the measurements Mermaid made, or the text
+ *      overflows its box and is clipped.
  *
  * It renders one real diagram with the version of Mermaid the preview
- * uses and resolves the cascade the way a browser would.
+ * uses and measures the result.
  */
 
 import { readFileSync } from "node:fs";
@@ -25,37 +30,6 @@ import { fileURLToPath } from "node:url";
 import { JSDOM } from "jsdom";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
-
-/**
- * The Fern palette, measured from the Fern site: a very pale mint page,
- * white nodes, a pale blue-grey outline and slate arrows. A diagram is a
- * cool blue-grey, not the green of the site chrome.
- */
-const FERN_LIGHT = {
-  surface: "#ffffff",
-  page: "#f9fefa",
-  border: "#cdd5e0",
-  text: "#1f2939",
-  line: "#67738a",
-};
-
-const FERN_DARK = {
-  surface: "#111a2b",
-  page: "#0b1220",
-  border: "#2b3a50",
-  text: "#e2e8f0",
-  line: "#94a3b8",
-};
-
-/** The parts of a diagram the palette has to reach. */
-const TARGETS = [
-  ["node fill", "g.node rect", "fill"],
-  ["node stroke", "g.node rect", "stroke"],
-  ["cluster fill", "g.cluster rect", "fill"],
-  ["cluster stroke", "g.cluster rect", "stroke"],
-  ["cluster text", "g.cluster .nodeLabel", "color"],
-  ["edge stroke", ".edgePaths path", "stroke"],
-];
 
 /**
  * The measurements Mermaid draws a label with.
@@ -71,6 +45,12 @@ const LABEL_MEASUREMENTS = [
   ["font size", "font-size", "16px"],
   ["line height", "line-height", "24px"],
 ];
+
+/**
+ * The curve the Fern site draws. A bezier is a `C` command in the edge
+ * path; a right angle is only `L`, and a rounded corner is a `Q`.
+ */
+const CURVE_COMMAND = "C";
 
 const problems = [];
 
@@ -98,6 +78,9 @@ async function installDomShims(window) {
   Object.defineProperty(global, "navigator", { value: window.navigator, configurable: true });
 
   window.SVGElement.prototype.getBBox = function () {
+    if (this.tagName === "svg" || this.tagName === "g") {
+      return { x: 0, y: 0, width: 0, height: 0 };
+    }
     const lines = (this.textContent || "").trim().split("\n");
     const width = Math.max(20, ...lines.map((line) => line.length * 7.2));
     return { x: 0, y: 0, width, height: Math.max(20, lines.length * 19) };
@@ -117,82 +100,37 @@ async function installDomShims(window) {
 }
 
 /**
- * The specificity of a selector, as the cascade counts it: ids, then
- * classes and attributes, then element names.
- */
-function specificity(selector) {
-  const ids = (selector.match(/#[\w-]+/g) || []).length;
-  const classes =
-    (selector.match(/\.[\w-]+/g) || []).length +
-    (selector.match(/\[[^\]]+\]/g) || []).length +
-    (selector.match(/:(?!:)[\w-]+/g) || []).length;
-  const elements = (selector.match(/(^|[\s>+~])[a-zA-Z][\w-]*/g) || []).length;
-  return ids * 10000 + classes * 100 + elements;
-}
-
-/**
- * Every rule in the page that applies to an element, in the order a
- * browser would consider them.
- */
-function collectRules(document) {
-  const rules = [];
-  [...document.styleSheets].forEach((sheet, order) => {
-    let sheetRules;
-    try {
-      sheetRules = sheet.cssRules;
-    } catch {
-      return;
-    }
-    for (const rule of sheetRules) {
-      if (!rule.selectorText) continue;
-      for (const selector of rule.selectorText.split(",")) {
-        const trimmed = selector.trim();
-        if (trimmed) {
-          rules.push({
-            selector: trimmed,
-            style: rule.style,
-            order,
-            specificity: specificity(trimmed),
-          });
-        }
-      }
-    }
-  });
-  return rules;
-}
-
-/**
- * The value that ends up on the element.
+ * The settings that decide how a diagram is drawn.
  *
- * The cascade runs in three steps: an `!important` declaration beats a
- * normal one; among equals the more specific selector wins; among equals
- * again the later stylesheet wins.
+ * These have to be the same in the runtime script the published sites
+ * load and in the preview, so a diagram looks the same in the preview and
+ * on the site.
  */
-function resolve(rules, element, property) {
-  let winner = null;
-  for (const rule of rules) {
-    const value = rule.style.getPropertyValue(property);
-    if (!value) continue;
-    let matches = false;
-    try {
-      matches = element.matches(rule.selector);
-    } catch {
-      /* An unsupported selector never matches. */
-    }
-    if (!matches) continue;
+const REQUIRED_SETTINGS = [
+  ["layout", /layout\s*:\s*"dagre"/, "the Dagre layout, which is what the Fern site uses"],
+  ["curve", /curve\s*:\s*"basis"/, "a smooth bezier curve, which is what the Fern site draws"],
+];
 
-    const important = rule.style.getPropertyPriority(property) === "important";
-    const key = [important ? 1 : 0, rule.specificity, rule.order];
-    if (
-      !winner ||
-      key[0] > winner.key[0] ||
-      (key[0] === winner.key[0] && key[1] > winner.key[1]) ||
-      (key[0] === winner.key[0] && key[1] === winner.key[1] && key[2] >= winner.key[2])
-    ) {
-      winner = { key, order: rule.order, value, selector: rule.selector, important };
+function checkSettings(label, source) {
+  for (const [name, pattern, why] of REQUIRED_SETTINGS) {
+    if (!pattern.test(source)) {
+      problems.push(`${label} does not set the ${name} (${why})`);
     }
   }
-  return winner;
+}
+
+/**
+ * The commands the edge paths are drawn with.
+ */
+function edgeCommands(svg) {
+  const body = svg.replace(/<style>[\s\S]*?<\/style>/, "");
+  const commands = {};
+  for (const match of body.matchAll(/<path[^>]*\bd="([^"]*)"[^>]*class="[^"]*flowchart-link[^"]*"/g)) {
+    for (const letter of match[1].match(/[A-Za-z]/g) || []) {
+      commands[letter] = (commands[letter] || 0) + 1;
+    }
+  }
+  return commands;
 }
 
 async function main() {
@@ -206,6 +144,11 @@ async function main() {
     process.exit(1);
   }
 
+  // The global settings have to be in the script the published sites load
+  // and in the preview, so a diagram is drawn the same way in both.
+  checkSettings("scripts/fern-theme.js", readFileSync(join(ROOT, "scripts", "fern-theme.js"), "utf8"));
+  checkSettings("scripts/preview.js", readFileSync(join(ROOT, "scripts", "preview.js"), "utf8"));
+
   const dom = new JSDOM("<!DOCTYPE html><body></body>", { pretendToBeVisual: true });
   await installDomShims(dom.window);
 
@@ -213,17 +156,16 @@ async function main() {
   // the shims above.
   const mermaid = (await import("mermaid")).default;
 
+  // The same settings the runtime script sets, applied the same way.
   const runtime = {
     startOnLoad: false,
     theme: "base",
     securityLevel: "loose",
     fontFamily: '"Plus Jakarta Sans", Inter, system-ui, sans-serif',
     fontSize: 16,
-    // The classic look draws a flat hairline box. Mermaid 12's default
-    // look is "neo", which adds a gradient border and a drop shadow, and
-    // the Fern site has neither.
     look: "classic",
-    flowchart: { htmlLabels: true, curve: "basis", useMaxWidth: true, defaultRenderer: "elk" },
+    layout: "dagre",
+    flowchart: { htmlLabels: true, curve: "basis", useMaxWidth: true },
   };
   mermaid.initialize(runtime);
 
@@ -245,113 +187,45 @@ async function main() {
     problems.push("the diagram is drawn in the neo look, which adds a gradient border and a shadow");
   }
 
-  const themeCss = readFileSync(join(ROOT, "styles", "fern-theme.css"), "utf8");
-  const articleCss = readFileSync(join(ROOT, "styles", "custom.css"), "utf8");
-
-  // The stylesheet and the runtime script have to agree on the palette.
-  // The stylesheet paints the diagram; the runtime covers a platform that
-  // renders a diagram before the stylesheet is applied. If they drift, a
-  // diagram looks different depending on which one arrived first.
-  const runtimeScript = readFileSync(join(ROOT, "scripts", "fern-theme.js"), "utf8");
-  for (const [name, value] of [
-    ["surface", FERN_LIGHT.surface],
-    ["border", FERN_LIGHT.border],
-    ["text", FERN_LIGHT.text],
-    ["line", FERN_LIGHT.line],
-  ]) {
-    if (!themeCss.includes(`--tb-diagram-${name}: ${value}`)) {
-      problems.push(`the stylesheet does not set --tb-diagram-${name} to ${value}`);
-    }
-    if (!runtimeScript.toLowerCase().includes(value)) {
-      problems.push(`the runtime script does not use ${value} for ${name}`);
-    }
+  // The curve has to be a bezier. A rounded corner is a `Q` command, and
+  // that is what ELK draws; the Fern site draws a `C`.
+  const commands = edgeCommands(svg);
+  if (!commands[CURVE_COMMAND]) {
+    problems.push(
+      "the diagram's edges are not drawn with a bezier curve, so they do not match the Fern site",
+    );
   }
+  if (commands.Q) {
+    problems.push(
+      "the diagram's edges have rounded corners, which is what the ELK layout draws; the Fern site draws a smooth curve",
+    );
+  }
+
+  // A diagram label must keep the measurements Mermaid made, or the text
+  // is clipped. The page carries the article stylesheet, the way the
+  // published site does.
+  const articleCss = readFileSync(join(ROOT, "styles", "custom.css"), "utf8");
   const diagramCss = svg.match(/<style>([\s\S]*?)<\/style>/)[1];
   const svgBody = svg.replace(/<style>[\s\S]*?<\/style>/, "");
 
-  for (const [mode, expected] of [
-    ["", FERN_LIGHT],
-    ["dark", FERN_DARK],
-  ]) {
-    // The page carries the same stylesheets, and the same structure, as
-    // the published site: the article stylesheet first, then the Fern
-    // theme, then the diagram's own stylesheet.
-    const page = new JSDOM(
-      `<!DOCTYPE html><html class="${mode}"><head>` +
-        `<style id="diagram">${diagramCss}</style>` +
-        `<style id="article">${articleCss}</style>` +
-        `<style id="theme">${themeCss}</style>` +
-        `</head><body><div class="dai-layout-atlas"><div class="dai-article">${svgBody}</div></div></body></html>`,
-    );
-    const document = page.window.document;
-    const rules = collectRules(document);
-
-    // The palette is held in CSS variables, so resolve those too.
-    const computed = page.window.getComputedStyle(document.documentElement);
-    const variables = {};
-    for (const name of [
-      "--tb-diagram-surface",
-      "--tb-diagram-page",
-      "--tb-diagram-border",
-      "--tb-diagram-text",
-      "--tb-diagram-line",
-    ]) {
-      variables[name] = computed.getPropertyValue(name).trim();
-    }
-
-    const label = mode === "" ? "light" : "dark";
-    for (const [name, selector, property] of TARGETS) {
-      const element = document.querySelector(selector);
-      if (!element) {
-        problems.push(`${label}: the diagram has no "${selector}" element`);
-        continue;
+  const page = new JSDOM(
+    `<!DOCTYPE html><html><head>` +
+      `<style id="diagram">${diagramCss}</style>` +
+      `<style id="article">${articleCss}</style>` +
+      `</head><body><div class="dai-layout-atlas"><div class="dai-article">${svgBody}</div></div></body></html>`,
+  );
+  const labelElement = page.window.document.querySelector(".nodeLabel p");
+  if (!labelElement) {
+    problems.push("the diagram has no label to measure");
+  } else {
+    const labelStyle = page.window.getComputedStyle(labelElement);
+    for (const [what, property, expected] of LABEL_MEASUREMENTS) {
+      const value = labelStyle.getPropertyValue(property);
+      if (process.env.TB_DEBUG) {
+        console.error(`  debug ${property} = ${JSON.stringify(value)} (want ${expected})`);
       }
-      const winner = resolve(rules, element, property);
-      if (!winner) {
-        problems.push(`${label}: no rule sets ${property} on "${selector}"`);
-        continue;
-      }
-      // The winning rule has to be the page stylesheet's, and it has to
-      // resolve to one of the Fern colours.
-      const resolved = winner.value.includes("var(")
-        ? winner.value.replace(/var\(\s*(--[\w-]+)\s*\)/g, (_, name) => variables[name] ?? "")
-        : winner.value;
-
-      const wanted = {
-        "node fill": expected.surface,
-        "node stroke": expected.border,
-        "cluster fill": expected.page,
-        "cluster stroke": expected.border,
-        "cluster text": expected.text,
-        "edge stroke": expected.line,
-      }[name];
-
-      // The theme stylesheet is the last one, and it is the one that
-      // carries the Fern palette. The diagram's own stylesheet and the
-      // article stylesheet must not win.
-      if (winner.order !== 2) {
-        const source = winner.order === 0 ? "the diagram's own stylesheet" : "the article stylesheet";
-        problems.push(`${label}: ${name} is set by ${source} (${winner.selector}), not by the theme`);
-        continue;
-      }
-      if (resolved.toLowerCase() !== wanted) {
-        problems.push(`${label}: ${name} is ${resolved}, expected ${wanted}`);
-      }
-    }
-
-    // A diagram label must keep the measurements Mermaid made, or the
-    // text is clipped.
-    const labelElement = document.querySelector(".nodeLabel p");
-    if (!labelElement) {
-      problems.push(`${label}: the diagram has no label to measure`);
-    } else {
-      const labelStyle = page.window.getComputedStyle(labelElement);
-      for (const [what, property, expected] of LABEL_MEASUREMENTS) {
-        const value = labelStyle.getPropertyValue(property);
-        if (process.env.TB_DEBUG) console.error(`  debug ${label} ${property} = ${JSON.stringify(value)} (want ${expected})`);
-        if (value && value !== expected) {
-          problems.push(`${label}: the diagram label ${what} is ${value}, expected ${expected}`);
-        }
+      if (value && value !== expected) {
+        problems.push(`the diagram label ${what} is ${value}, expected ${expected}`);
       }
     }
   }
@@ -363,7 +237,7 @@ async function main() {
   }
 
   console.log(
-    "fern-theme: the Fern palette reaches the diagram and follows the light and dark modes",
+    "fern-theme: the diagrams use the Fern layout and curve, and the labels keep their measurements",
   );
 }
 

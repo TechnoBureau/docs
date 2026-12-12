@@ -117,19 +117,12 @@ Awesome equivalents, because that is what Fern accepts.
 Every flowchart in the articles opens with the same two lines:
 
 ```mermaid
-%%{init: {"theme":"base","look":"classic","fontFamily":"Plus Jakarta Sans, Inter, system-ui, sans-serif","flowchart":{"defaultRenderer":"elk"}} }%%
+%%{init: {"theme":"base","look":"classic","fontFamily":"Plus Jakarta Sans, Inter, system-ui, sans-serif"} }%%
 flowchart TB
     subgraph HOST["Docker Host"]
         A[Docker Daemon<br/>dockerd]
     end
 ```
-
-The directive selects the ELK layout engine. Mermaid's default engine,
-Dagre, routes several edges around the outside of a diagram and leaves the
-edge labels far away from the edge they describe; ELK keeps the routing
-inside the groups, so the diagram looks the same on every platform. The
-directive is advisory — a runtime without the ELK renderer ignores it and
-falls back to the default layout rather than failing.
 
 The `look` asks for the classic look. Mermaid 12 draws a gradient border
 and a drop shadow by default, and the Fern site has neither.
@@ -138,13 +131,32 @@ The font names go in bare, with no quotation marks. The directive holds
 JSON, and a font family with a space needs quotes inside that JSON — which
 means a backslash in the source. Some platforms strip those backslashes on
 the way through, and a directive whose JSON no longer parses is discarded
-whole: no layout engine, no look, no font. Mermaid accepts an unquoted
-font list, so write the names bare and the directive survives either way.
+whole: no look, no font. Mermaid accepts an unquoted font list, so write
+the names bare and the directive survives either way.
 
 The colours are not in the directive. A directive replaces Mermaid's whole
 configuration, so a colour written into one would be fixed for every
-reader. The stylesheet paints the palette instead, where it can follow
-the reader's light or dark mode.
+reader.
+
+The layout and the curve are not in the directive either. They are set
+once, globally, in `scripts/fern-theme.js`, because a directive replaces
+Mermaid's whole configuration — so a diagram that pinned the layout would
+quietly disagree with the rest of the site. The Fern site draws its
+diagrams with Mermaid 11, whose default layout is Dagre with a smooth
+bezier curve. Mermaid 12 changed the default to ELK, and ELK draws its own
+rounded corners and ignores the `curve` setting, so the same source would
+come out differently on the two platforms. Naming Dagre and `basis` in
+the runtime puts them back in step:
+
+```js
+mermaid.initialize({
+  layout: "dagre",
+  flowchart: { curve: "basis" },
+});
+```
+
+Worth knowing: under the ELK layout the `curve` setting has no effect at
+all, whatever it is set to. Only Dagre honours it.
 
 Two more rules keep a diagram portable:
 

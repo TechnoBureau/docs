@@ -118,7 +118,7 @@ Every flowchart in the articles starts with the same two lines:
 
 ````markdown
 ```mermaid
-%%{init: {"theme":"base","look":"classic","fontFamily":"...","flowchart":{"defaultRenderer":"elk"}} }%%
+%%{init: {"theme":"base","look":"classic","fontFamily":"..."} }%%
 flowchart TB
     subgraph HOST["Docker Host"]
         A[Docker Daemon<br/>dockerd]
@@ -126,13 +126,12 @@ flowchart TB
 ```
 ````
 
-Four details matter, and all four are enforced by the tooling:
+Three details matter, and all three are enforced by the tooling:
 
 | Detail | Why |
 | --- | --- |
-| `defaultRenderer: "elk"` | Dagre — Mermaid's default layout engine — routes several edges around the outside of a diagram and leaves the edge labels far from the edge they describe. ELK keeps the routing inside the groups, so every platform lays the diagram out the same way. The setting is advisory: a runtime without the ELK renderer ignores it and falls back to Dagre rather than failing. |
 | `look: "classic"` | Mermaid 12's default look is `neo`, which draws each box with a gradient border and a drop shadow. The Fern site draws a flat hairline box, and so does the classic look. Without this, a diagram on the other two platforms has shadows the Fern one does not. |
-| `fontFamily` without quotation marks | A font family with a space needs quotes inside the directive's JSON, which means a backslash in the source. Some platforms strip those backslashes on the way through, and a directive whose JSON no longer parses is discarded whole — no layout engine, no look, no font. Mermaid accepts an unquoted font list, so the names go in bare. |
+| `fontFamily` without quotation marks | A font family with a space needs quotes inside the directive's JSON, which means a backslash in the source. Some platforms strip those backslashes on the way through, and a directive whose JSON no longer parses is discarded whole — no look, no font. Mermaid accepts an unquoted font list, so the names go in bare. |
 | `flowchart`, not `graph` | The legacy `graph` keyword silently ignores per-subgraph `direction` statements, so a diagram cannot describe its own layout. |
 | `subgraph ID["Title"]` | The legacy `subgraph "Title"` form derives the subgraph id from its title, which makes the group unusable in edge statements. The explicit form gives every group a stable id. |
 
@@ -141,24 +140,28 @@ Mermaid's whole configuration, so a `themeVariables` block inside it wins
 over everything else, the page included. That would freeze every diagram in
 one colour mode.
 
-So the directive carries only the look, the layout and the typeface, and
-`styles/fern-theme.css` paints the rendered SVG. The diagram's own rules
-name the diagram by id, so the stylesheet uses `!important` to win the
-cascade, and it keeps the colours in CSS variables — light in `:root`, dark
-in `.dark`. A reader who switches the site to dark mode gets a dark
-diagram.
+**The layout and the curve are not in the directive either.** They are set
+once, globally, in `scripts/fern-theme.js` and in `scripts/preview.js`:
 
-The palette is the one measured from the Fern site, and it is a cool
-blue-grey, not the green of the site chrome:
+```js
+mermaid.initialize({
+  layout: "dagre",
+  flowchart: { curve: "basis" },
+});
+```
 
-| Part | Light |
-| --- | --- |
-| Page | `#F9FEFA` |
-| Node | `#FFFFFF` |
-| Cluster | no fill of its own, so the page shows through |
-| Box outline | `#CDD5E0` |
-| Arrow | `#67738A` |
-| Text | `#1F2939` |
+The Fern site draws its diagrams with Mermaid 11, whose default layout is
+Dagre with a smooth bezier curve. Mermaid 12 changed the default to ELK,
+and ELK draws its own rounded corners and **ignores the `curve` setting
+entirely** — under ELK, `curve: "step"` and `curve: "basis"` produce
+byte-for-byte the same output. So the same source would come out rounded
+on Documentation.AI and smooth on Fern.
+
+Naming Dagre and `basis` puts them back in step: on Mermaid 12 that
+reproduces Fern's edge geometry exactly. Keeping it out of the directive
+also means no diagram can quietly disagree with the rest of the site —
+a directive replaces Mermaid's whole configuration, so a diagram that
+pinned the layout would override the global setting for itself alone.
 
 **A diagram must not inherit the article's typography.** Mermaid measures
 the label text and reserves a box for it. If the article's line-height
@@ -175,8 +178,8 @@ shape and the whole diagram fails to parse.
 Run the checks after editing a diagram:
 
 ```bash
-node scripts/check-mermaid.mjs        # every diagram parses, and asks for ELK
-node scripts/check-fern-theme.mjs     # the palette reaches the diagram, in both modes
+node scripts/check-mermaid.mjs        # every diagram parses, and asks for the classic look
+node scripts/check-fern-theme.mjs     # the layout and the curve match the Fern site
 python3 scripts/mermaid/modernize.py  # rewrite the legacy forms
 ```
 
@@ -194,16 +197,15 @@ configured to match it.
 | Starts in | light mode | `appearance.default` | `appearance.default` |
 | Article width | `layout.content-width` | — | `content-width` per page |
 
-`styles/fern-theme.css` carries the parts the theme colours do not reach:
-the navbar, the sidebar, the content card, the cards, the callouts and the
-code blocks. It uses the `dai-*` class names that Documentation.AI
-documents as its public styling surface, so a template change does not
-break the stylesheet.
+`styles/custom.css` carries the parts the theme colours do not reach: the
+navbar, the sidebar, the content card, the cards, the callouts and the code
+blocks. It uses the `dai-*` class names that Documentation.AI documents as
+its public styling surface, so a template change does not break the
+stylesheet.
 
-It also paints the Mermaid diagrams, in the same palette, in both colour
-modes. `scripts/fern-theme.js` sets the same palette on the Mermaid
-runtime, which covers a platform that renders a diagram before the
-stylesheet is applied.
+`scripts/fern-theme.js` sets the Mermaid layout globally, so a diagram is
+drawn the same way on every platform without each one carrying its own
+directive.
 
 ## Site structure
 

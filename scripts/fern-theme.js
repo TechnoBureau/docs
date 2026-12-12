@@ -1,15 +1,21 @@
 /*
- * Give the Mermaid diagrams the Fern palette.
+ * Set the Mermaid layout for every diagram on the site.
  *
- * The diagram source asks for the ELK layout engine in an init directive.
- * A directive replaces Mermaid's whole configuration, so the colours are
- * not in it -- they are set here, where they can follow the reader's
- * light or dark mode.
+ * The Fern site draws its diagrams with Mermaid 11, whose default layout
+ * is Dagre with a smooth bezier curve. Mermaid 12 changed the default
+ * layout to ELK, and ELK draws its own rounded corners: the `curve`
+ * setting is ignored under ELK, so `curve: "step"` or `curve: "basis"`
+ * makes no difference at all.
  *
- * `styles/fern-theme.css` paints the same palette onto the rendered SVG
- * and does the actual work. This script is what makes a diagram correct
- * on a platform that renders Mermaid before the stylesheet is applied, and
- * it is what re-themes the diagram when the reader switches mode.
+ * The result is that the same diagram source renders two different ways
+ * on the two platforms. Naming the layout and the curve here puts them
+ * back in step.
+ *
+ * This is set once, globally, so no diagram needs its own directive. An
+ * init directive in a diagram replaces Mermaid's whole configuration, so
+ * a directive that mentions `layout` or `flowchart.curve` would win over
+ * this -- but the articles only ask for the theme, the look and the
+ * typeface, and all three are the same on every platform.
  */
 
 (function () {
@@ -17,65 +23,9 @@
 
   if (typeof window === "undefined") return;
 
-  // The Fern palette: a pale green page, a deeper green accent, and the
-  // muted greys that Fern uses for secondary text and borders.
-  // The Fern palette, measured from the Fern site: a very pale mint page,
-  // white nodes, a pale blue-grey outline and slate arrows. The diagram
-  // is a cool blue-grey, not the green of the site chrome.
-  var FERN_LIGHT = {
-    background: "#F9FEFA",
-    primaryColor: "#FFFFFF",
-    primaryTextColor: "#1F2939",
-    primaryBorderColor: "#CDD5E0",
-    secondaryColor: "#F8FAFC",
-    tertiaryColor: "#F9FEFA",
-    clusterBkg: "#F9FEFA",
-    clusterBorder: "#CDD5E0",
-    lineColor: "#67738A",
-    titleColor: "#1F2939",
-    edgeLabelBackground: "#FFFFFF",
-    textColor: "#1F2939",
-  };
-
-  var FERN_DARK = {
-    background: "#0B1220",
-    primaryColor: "#111A2B",
-    primaryTextColor: "#E2E8F0",
-    primaryBorderColor: "#2B3A50",
-    secondaryColor: "#0F1729",
-    tertiaryColor: "#0B1220",
-    clusterBkg: "#0B1220",
-    clusterBorder: "#2B3A50",
-    lineColor: "#94A3B8",
-    titleColor: "#E2E8F0",
-    edgeLabelBackground: "#111A2B",
-    textColor: "#E2E8F0",
-  };
-
-  function isDark() {
-    // The platforms mark the document root differently: Documentation.AI
-    // and Fern use a `dark` class, Mintlify exposes the mode as a data
-    // attribute. Check the common signals in turn.
-    var root = document.documentElement;
-    if (root.classList && root.classList.contains("dark")) return true;
-    if (document.body && document.body.classList.contains("dark")) return true;
-
-    var attribute =
-      (root.getAttribute && (root.getAttribute("data-theme") || root.getAttribute("data-mode"))) || "";
-    if (attribute.toLowerCase() === "dark") return true;
-
-    try {
-      return window.matchMedia("(prefers-color-scheme: dark)").matches;
-    } catch (error) {
-      return false;
-    }
-  }
-
   function apply() {
     if (typeof window.mermaid === "undefined") return;
     if (typeof window.mermaid.initialize !== "function") return;
-
-    var theme = isDark() ? FERN_DARK : FERN_LIGHT;
 
     try {
       window.mermaid.initialize({
@@ -91,22 +41,23 @@
         // default look is "neo", which draws a gradient border and a drop
         // shadow, and the Fern site has neither.
         look: "classic",
-        themeVariables: theme,
+        // Dagre with a smooth curve is what the Fern site draws. ELK,
+        // which Mermaid 12 prefers, rounds its corners and ignores the
+        // curve setting, so the two platforms disagree.
+        layout: "dagre",
         flowchart: {
           htmlLabels: true,
           curve: "basis",
           useMaxWidth: true,
-          // Keep the ELK layout the diagram source asks for.
-          defaultRenderer: "elk",
         },
       });
     } catch (error) {
-      /* A runtime without the ELK renderer simply keeps the default one. */
+      /* A runtime without the Dagre renderer simply keeps the default one. */
     }
   }
 
   // The platform renders the code block and then hands it to Mermaid, so
-  // the theme has to be in place before the first render and again after
+  // the layout has to be in place before the first render and again after
   // the page has settled.
   function schedule() {
     apply();

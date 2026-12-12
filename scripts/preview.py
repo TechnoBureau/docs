@@ -733,15 +733,11 @@ def site_css(variant: str) -> str:
 
     Each variant gets the stylesheet the matching platform will load, so
     the preview shows the colours the published site will show. Mintlify
-    and Documentation.AI share the custom CSS; Documentation.AI also loads
-    the Fern theme stylesheet.
+    and Documentation.AI share the custom CSS.
     """
     if variant == "fern":
         return (ROOT / "fern" / "styles" / "brand.css").read_text(encoding="utf-8")
-    styles = [(ROOT / "styles" / "custom.css").read_text(encoding="utf-8")]
-    if variant == "documentation-ai":
-        styles.append((ROOT / "styles" / "fern-theme.css").read_text(encoding="utf-8"))
-    return "\n".join(styles)
+    return (ROOT / "styles" / "custom.css").read_text(encoding="utf-8")
 
 
 def page_html(variant: str, meta: Dict[str, str], content: str, nav_html: str, depth: int) -> str:

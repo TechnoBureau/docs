@@ -504,7 +504,6 @@ def documentation_ai_json() -> str:
         },
         "customCss": [
             {"src": "styles/custom.css"},
-            {"src": "styles/fern-theme.css"},
             {"src": "styles/giscus.css"},
         ],
         "scripts": [

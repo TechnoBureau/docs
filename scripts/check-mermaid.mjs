@@ -72,29 +72,37 @@ function extractBlocks(text) {
 }
 
 /**
- * A flowchart needs the init directive to carry the ELK layout engine.
- * Without it the diagram falls back to Dagre, which lays it out
- * differently from the other platforms.
+ * A flowchart needs the init directive to carry the classic look and the
+ * typeface.
  *
  * The directive must not carry colours. A directive replaces Mermaid's
  * whole configuration, so a `themeVariables` block inside it would win
- * over the page and freeze the diagram in one colour mode. The colours
- * are applied by `styles/fern-theme.css` instead, which follows the
- * reader's light or dark mode.
+ * over the page and freeze the diagram in one colour mode.
+ *
+ * The directive must not carry the layout either. The Fern site draws
+ * with Mermaid 11, whose default layout is Dagre with a smooth curve;
+ * Mermaid 12 defaults to ELK, which rounds its corners and ignores the
+ * curve setting. The layout is set once, globally, so that the two
+ * platforms agree and a directive cannot quietly override it.
  */
 function checkDirective(block, file, index) {
   const trimmed = block.trimStart();
   if (!trimmed.startsWith("%%{init:")) {
     return { file, index, message: "missing the %%{init: ...}%% directive" };
   }
-  if (!/"defaultRenderer"\s*:\s*"elk"/.test(block)) {
-    return { file, index, message: 'the init directive does not ask for the "elk" layout engine' };
-  }
   if (/"themeVariables"/.test(block)) {
     return {
       file,
       index,
       message: "the init directive carries themeVariables, which freezes the diagram in one colour mode",
+    };
+  }
+  if (/"layout"\s*:/.test(block) || /"defaultRenderer"/.test(block)) {
+    return {
+      file,
+      index,
+      message:
+        "the init directive pins the layout, which the runtime sets globally so every platform draws the diagram the same way",
     };
   }
   if (!/"look"\s*:\s*"classic"/.test(block)) {

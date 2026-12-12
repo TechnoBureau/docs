@@ -187,6 +187,58 @@ async function main() {
     problems.push("the diagram is drawn in the neo look, which adds a gradient border and a shadow");
   }
 
+  /*
+   * The directive has to carry the layout and the curve.
+   *
+   * The runtime settings are a safety net, not the mechanism. A hosting
+   * platform initialises Mermaid in its own bundle, and whatever it
+   * configures last is what a diagram is drawn with: a script that calls
+   * initialize() later overwrites one that did it earlier, and the site
+   * config does not survive it either. A directive has the highest
+   * precedence of the three, so it is the only place the geometry can
+   * be pinned where the platform cannot undo it.
+   *
+   * So the directive is checked on its own, and then the diagram is
+   * rendered a second time with the platform's own settings applied
+   * afterwards, which is the case the runtime settings cannot save.
+   */
+  const directiveAsksForDagre = /"layout"\s*:\s*"dagre"/.test(block[1]);
+  const directiveAsksForBasis = /"curve"\s*:\s*"basis"/.test(block[1]);
+  if (!directiveAsksForDagre) {
+    problems.push(
+      "the diagram's directive does not ask for the Dagre layout, so a platform that initialises Mermaid in its own bundle draws the diagram with ELK",
+    );
+  }
+  if (!directiveAsksForBasis) {
+    problems.push(
+      "the diagram's directive does not ask for the basis curve, so a platform that initialises Mermaid in its own bundle draws the edges with rounded corners",
+    );
+  }
+
+  {
+    // Render again the way a platform would: it initialises Mermaid
+    // after the custom script has run, and asks for ELK.
+    const hostile = (await import("mermaid")).default;
+    hostile.initialize({
+      startOnLoad: true,
+      theme: "default",
+      securityLevel: "loose",
+      layout: "elk",
+    });
+    const { svg: overridden } = await hostile.render("fern-theme-check-hostile", block[1]);
+    const hostileCommands = edgeCommands(overridden);
+    if (!hostileCommands[CURVE_COMMAND]) {
+      problems.push(
+        "a platform that initialises Mermaid after this site's script still draws the diagram without a bezier curve, so the directive is not carrying the geometry",
+      );
+    }
+    if (hostileCommands.Q) {
+      problems.push(
+        "a platform that initialises Mermaid after this site's script still draws the diagram with rounded corners, so the directive is not carrying the geometry",
+      );
+    }
+  }
+
   // The curve has to be a bezier. A rounded corner is a `Q` command, and
   // that is what ELK draws; the Fern site draws a `C`.
   const commands = edgeCommands(svg);

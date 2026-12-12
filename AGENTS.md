@@ -581,7 +581,7 @@ Rules:
 - Never edit the directive by hand. It carries the look and the typeface. Run `python3 scripts/mermaid/modernize.py` to rewrite it.
 - The directive must carry `look: "classic"`. Mermaid 12's default look is `neo`, which draws each box with a gradient border and a drop shadow. The Fern site draws a flat hairline box.
 - The directive must not carry `themeVariables`. A directive replaces Mermaid's whole configuration, so colours inside it would win over the page and freeze every diagram in one colour mode. The colours are left to the platform.
-- The directive must not carry `layout` or `defaultRenderer`. The layout and the curve are set once, globally, in `scripts/fern-theme.js`: the Fern site draws with Mermaid 11, whose default is Dagre with a smooth bezier curve, while Mermaid 12 defaults to ELK, which rounds its corners and ignores the `curve` setting. A directive that pins the layout would quietly disagree with the rest of the site.
+- The directive must carry `layout: "dagre"` and `flowchart: { "curve": "basis" }`, and must not carry `defaultRenderer`. The Fern site draws with Mermaid 11, whose default is Dagre with a smooth bezier curve, while Mermaid 12 defaults to ELK, which rounds its corners and ignores the `curve` setting entirely. A directive is the only place the geometry can be pinned: a hosting platform initialises Mermaid in its own bundle, and whatever it configures last is what a diagram is drawn with, so a script that calls `initialize()` -- ours or the platform's -- loses to a directive that already names the layout.
 - Prefer `flowchart TD` (top-down) for most diagrams so they fit narrow/content-width layouts; use `LR` only when the diagram remains compact.
 - Give every `subgraph` an explicit id and title: `subgraph HOST["Docker Host"]`. The legacy `subgraph "Docker Host"` form derives the id from the title, which makes the group unusable in edge statements.
 - Quote any node label that contains a character Mermaid treats as syntax — parentheses, colons, slashes, and commas. `A["/etc/passwd"]`, not `A[/etc/passwd]`: an unquoted `/` starts a parallelogram shape and the diagram fails to parse.
@@ -596,7 +596,7 @@ Rules:
 Example of a compact flowchart:
 
 ```mermaid
-%%{init: {"theme":"base","look":"classic","fontFamily":"Plus Jakarta Sans, Inter, system-ui, sans-serif"} }%%
+%%{init: {"theme":"base","look":"classic","fontFamily":"Plus Jakarta Sans, Inter, system-ui, sans-serif","layout":"dagre","flowchart":{"curve":"basis"}} }%%
 flowchart TD
     A["User request"] --> B{"Authenticated?"}
     B -->|Yes| C["Process request"]

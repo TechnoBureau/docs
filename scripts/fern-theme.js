@@ -11,11 +11,19 @@
  * on the two platforms. Naming the layout and the curve here puts them
  * back in step.
  *
- * This is set once, globally, so no diagram needs its own directive. An
- * init directive in a diagram replaces Mermaid's whole configuration, so
- * a directive that mentions `layout` or `flowchart.curve` would win over
- * this -- but the articles only ask for the theme, the look and the
- * typeface, and all three are the same on every platform.
+ * This is a safety net, not the main mechanism. A hosting platform
+ * initialises Mermaid in its own bundle, and we cannot control when that
+ * happens: a script that calls initialize() later overwrites whatever
+ * this one set, and the site config does not survive it either. The
+ * articles therefore carry the layout and the curve in their init
+ * directive, which has the highest precedence of the three and always
+ * wins.
+ *
+ * What this script still does is worth keeping: a platform that drops
+ * the directive, or that renders a diagram before the directive is read,
+ * falls back to these settings rather than to ELK. It also sets the
+ * theme and the look, so a diagram that loses its directive still
+ * matches the site.
  */
 
 (function () {
@@ -29,6 +37,11 @@
 
     try {
       window.mermaid.initialize({
+        /*
+         * The platform renders the diagrams itself, so startOnLoad stays
+         * off here: turning it on would render every diagram a second
+         * time and leave the platform's own copy in the page.
+         */
         startOnLoad: false,
         theme: "base",
         securityLevel: "loose",

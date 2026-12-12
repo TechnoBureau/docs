@@ -118,7 +118,7 @@ Every flowchart in the articles starts with the same two lines:
 
 ````markdown
 ```mermaid
-%%{init: {"theme":"base","look":"classic","fontFamily":"..."} }%%
+%%{init: {"theme":"base","look":"classic","fontFamily":"...","layout":"dagre","flowchart":{"curve":"basis"}} }%%
 flowchart TB
     subgraph HOST["Docker Host"]
         A[Docker Daemon<br/>dockerd]
@@ -126,10 +126,11 @@ flowchart TB
 ```
 ````
 
-Three details matter, and all three are enforced by the tooling:
+Five details matter, and all five are enforced by the tooling:
 
 | Detail | Why |
 | --- | --- |
+| `layout: "dagre"` and `curve: "basis"` | The Fern site draws its diagrams with Mermaid 11, whose default layout is Dagre with a smooth bezier curve. Mermaid 12 changed the default to ELK, and ELK draws its own rounded corners and **ignores the `curve` setting entirely** — under ELK, `curve: "step"` and `curve: "basis"` produce byte-for-byte the same output. Naming Dagre and `basis` reproduces Fern's edge geometry exactly. |
 | `look: "classic"` | Mermaid 12's default look is `neo`, which draws each box with a gradient border and a drop shadow. The Fern site draws a flat hairline box, and so does the classic look. Without this, a diagram on the other two platforms has shadows the Fern one does not. |
 | `fontFamily` without quotation marks | A font family with a space needs quotes inside the directive's JSON, which means a backslash in the source. Some platforms strip those backslashes on the way through, and a directive whose JSON no longer parses is discarded whole — no look, no font. Mermaid accepts an unquoted font list, so the names go in bare. |
 | `flowchart`, not `graph` | The legacy `graph` keyword silently ignores per-subgraph `direction` statements, so a diagram cannot describe its own layout. |
@@ -140,28 +141,26 @@ Mermaid's whole configuration, so a `themeVariables` block inside it wins
 over everything else, the page included. That would freeze every diagram in
 one colour mode.
 
-**The layout and the curve are not in the directive either.** They are set
-once, globally, in `scripts/fern-theme.js` and in `scripts/preview.js`:
+### Why the geometry is in the directive and not only in the script
 
-```js
-mermaid.initialize({
-  layout: "dagre",
-  flowchart: { curve: "basis" },
-});
-```
+`scripts/fern-theme.js` sets the same layout and curve globally, and it is
+worth keeping as a fallback — but it cannot be the mechanism, because a
+hosting platform initialises Mermaid in its own bundle and we do not
+control when that happens.
 
-The Fern site draws its diagrams with Mermaid 11, whose default layout is
-Dagre with a smooth bezier curve. Mermaid 12 changed the default to ELK,
-and ELK draws its own rounded corners and **ignores the `curve` setting
-entirely** — under ELK, `curve: "step"` and `curve: "basis"` produce
-byte-for-byte the same output. So the same source would come out rounded
-on Documentation.AI and smooth on Fern.
+Mermaid has three ways to configure itself, in descending precedence:
 
-Naming Dagre and `basis` puts them back in step: on Mermaid 12 that
-reproduces Fern's edge geometry exactly. Keeping it out of the directive
-also means no diagram can quietly disagree with the rest of the site —
-a directive replaces Mermaid's whole configuration, so a diagram that
-pinned the layout would override the global setting for itself alone.
+| Where | Who writes it | Survives a later `initialize()`? |
+| --- | --- | --- |
+| The diagram's `%%{init: ...}%%` directive | us | **yes** — always wins |
+| `mermaid.initialize({...})` | the platform, or our script | no — the last call wins |
+| `mermaid.mermaidAPI.updateSiteConfig({...})` | us | no — an `initialize()` replaces it |
+
+So a script that calls `initialize()` late loses to the platform, and a
+site config loses the same way. `scripts/check-fern-theme.mjs` proves it:
+it renders the Docker diagram a second time with the platform's own
+settings applied *after* ours, and fails if the geometry changed. Only
+the directive survives that.
 
 **A diagram must not inherit the article's typography.** Mermaid measures
 the label text and reserves a box for it. If the article's line-height
@@ -178,8 +177,8 @@ shape and the whole diagram fails to parse.
 Run the checks after editing a diagram:
 
 ```bash
-node scripts/check-mermaid.mjs        # every diagram parses, and asks for the classic look
-node scripts/check-fern-theme.mjs     # the layout and the curve match the Fern site
+node scripts/check-mermaid.mjs        # every diagram parses, and asks for the Fern look and geometry
+node scripts/check-fern-theme.mjs     # the geometry survives a platform that initialises Mermaid
 python3 scripts/mermaid/modernize.py  # rewrite the legacy forms
 ```
 
@@ -204,8 +203,7 @@ its public styling surface, so a template change does not break the
 stylesheet.
 
 `scripts/fern-theme.js` sets the Mermaid layout globally, so a diagram is
-drawn the same way on every platform without each one carrying its own
-directive.
+drawn the same way on every platform even if it loses its directive.
 
 ## Site structure
 

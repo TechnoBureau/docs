@@ -79,11 +79,15 @@ function extractBlocks(text) {
  * whole configuration, so a `themeVariables` block inside it would win
  * over the page and freeze the diagram in one colour mode.
  *
- * The directive must not carry the layout either. The Fern site draws
- * with Mermaid 11, whose default layout is Dagre with a smooth curve;
- * Mermaid 12 defaults to ELK, which rounds its corners and ignores the
- * curve setting. The layout is set once, globally, so that the two
- * platforms agree and a directive cannot quietly override it.
+ * The directive must carry the layout and the curve. The Fern site
+ * draws with Mermaid 11, whose default layout is Dagre with a smooth
+ * curve; Mermaid 12 defaults to ELK, which rounds its corners and
+ * ignores the curve setting. A hosting platform initialises Mermaid
+ * in its own bundle, and whatever it configures last is what a diagram
+ * is drawn with -- a script that calls initialize() later overwrites a
+ * script that did it earlier, and the site config does not survive it
+ * either. A directive has the highest precedence, so it is the only
+ * place the geometry can be pinned where a platform cannot undo it.
  */
 function checkDirective(block, file, index) {
   const trimmed = block.trimStart();
@@ -97,12 +101,28 @@ function checkDirective(block, file, index) {
       message: "the init directive carries themeVariables, which freezes the diagram in one colour mode",
     };
   }
-  if (/"layout"\s*:/.test(block) || /"defaultRenderer"/.test(block)) {
+  if (/"defaultRenderer"/.test(block)) {
     return {
       file,
       index,
       message:
-        "the init directive pins the layout, which the runtime sets globally so every platform draws the diagram the same way",
+        "the init directive carries defaultRenderer, which Mermaid 12 removed; use the top-level layout key",
+    };
+  }
+  if (!/"layout"\s*:\s*"dagre"/.test(block)) {
+    return {
+      file,
+      index,
+      message:
+        'the init directive does not ask for the "dagre" layout, so the diagram is drawn with ELK, which rounds its corners and does not match the Fern site',
+    };
+  }
+  if (!/"curve"\s*:\s*"basis"/.test(block)) {
+    return {
+      file,
+      index,
+      message:
+        'the init directive does not ask for the "basis" curve, so the edges are not drawn the way the Fern site draws them',
     };
   }
   if (!/"look"\s*:\s*"classic"/.test(block)) {

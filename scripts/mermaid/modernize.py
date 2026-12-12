@@ -10,18 +10,22 @@ Three changes are applied to every flowchart diagram:
    legacy form derives the subgraph id from the title, which makes the id
    unusable in edge statements. The explicit form gives every group a
    stable id.
-3. An init directive is prepended. It carries the ELK layout engine,
-   because Dagre -- Mermaid's default layout engine -- routes several
-   edges around the outside of a diagram and leaves labels far from the
-   edge they describe.
+3. An init directive is prepended. It carries the layout engine, the
+   curve, the classic look and the Fern typeface.
 
-   The directive replaces Mermaid's whole configuration, so it is kept as
-   small as possible: the classic look and the Fern typeface. The layout
-   and the curve are set once, globally, in ``scripts/fern-theme.js``, so
-   that every diagram is drawn the way the Fern site draws it without
-   each one carrying its own copy. The colours are left to the platform:
-   pinning them in the directive would freeze every diagram in one
-   colour mode.
+   The directive replaces Mermaid's whole configuration, and it has the
+   highest precedence of the three ways to configure Mermaid: a
+   directive beats ``mermaid.initialize()``, which beats the built-in
+   default. That matters, because a hosting platform initialises
+   Mermaid in its own bundle and we cannot control when that happens --
+   a script that calls ``initialize()`` later overwrites whatever a
+   custom script set, and the site config does not survive it either.
+   A directive always wins, so the diagram is drawn the same way on
+   every platform.
+
+   The colours stay out of it. A colour written into a directive is
+   fixed for every reader, which would freeze the diagrams in one
+   colour mode instead of following the reader's light or dark mode.
 
 Only ``flowchart`` diagrams are touched. ``sequenceDiagram`` blocks are
 left alone: they have no layout engine to configure.
@@ -54,30 +58,36 @@ ROOT = Path(__file__).resolve().parent.parent.parent
 #: directive survives either way.
 FERN_FONT = "Plus Jakarta Sans, Inter, system-ui, sans-serif"
 
-#: The directive that asks Mermaid for the look the Fern site uses.
+#: The directive that asks Mermaid for the look and the geometry the Fern
+#: site uses.
 #:
-#: Two things live here:
+#: Four things live here:
 #:
+#: * the layout engine and the curve. The Fern site draws its diagrams
+#:   with Mermaid 11, whose default layout is Dagre with a smooth bezier
+#:   curve; Mermaid 12 changed the default to ELK, which rounds its
+#:   corners and ignores the curve setting altogether. Naming Dagre and
+#:   "basis" puts the two platforms back in step;
 #: * the classic look, because Mermaid 12's default look is "neo", which
 #:   draws the boxes with a gradient border and a drop shadow. The Fern
 #:   site draws a flat hairline box, and so does the classic look;
 #: * the typeface, so a label matches the text around it.
 #:
-#: The layout and the curve deliberately stay out of it. The Fern site
-#: draws its diagrams with Mermaid 11, whose default layout is Dagre
-#: with a smooth bezier curve; Mermaid 12 changed the default to ELK,
-#: which rounds its corners and ignores the curve setting. The layout is
-#: therefore set once, globally, in ``scripts/fern-theme.js``, so the two
-#: platforms agree and no diagram needs its own copy.
+#: The layout and the curve are here rather than in a script because a
+#: directive is the only configuration that a hosting platform cannot
+#: overwrite: the platform initialises Mermaid in its own bundle, and
+#: whatever it sets last is what a diagram is drawn with.
 #:
-#: The colours stay out of it too. A directive replaces Mermaid's whole
+#: The colours stay out of it. A directive replaces Mermaid's whole
 #: configuration, so anything put in it wins over the hosting page, and
 #: colours here would freeze every diagram in one colour mode.
-ELK_DIRECTIVE = "%%{init: " + json.dumps(
+FERN_DIRECTIVE = "%%{init: " + json.dumps(
     {
         "theme": "base",
         "look": "classic",
         "fontFamily": FERN_FONT,
+        "layout": "dagre",
+        "flowchart": {"curve": "basis"},
     },
     separators=(",", ":"),
 ) + " }%%"
@@ -188,7 +198,7 @@ def modernise(block: str) -> str:
     body = "\n".join(out)
     body = _INIT_DIRECTIVE_RE.sub("", body).lstrip("\n")
 
-    return f"{ELK_DIRECTIVE}\n{body}"
+    return f"{FERN_DIRECTIVE}\n{body}"
 
 
 def process_file(path: Path, check: bool) -> bool:

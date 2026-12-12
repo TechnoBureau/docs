@@ -31,11 +31,15 @@
     var blocks = document.querySelectorAll("pre.mermaid");
     if (!blocks.length) return;
 
-    // Match the published sites. The layout and the curve are set here,
-    // once, so no diagram needs its own directive. The Fern site draws
-    // with Mermaid 11, whose default is Dagre with a smooth bezier
-    // curve; Mermaid 12 prefers ELK, which rounds its corners and
-    // ignores the curve setting, so the two platforms would disagree.
+    // Match the published sites. The Fern site draws with Mermaid 11,
+    // whose default is Dagre with a smooth bezier curve; Mermaid 12
+    // prefers ELK, which rounds its corners and ignores the curve
+    // setting, so the two platforms would disagree.
+    //
+    // The articles carry the layout and the curve in their init
+    // directive, which is what actually pins the geometry. These
+    // settings are the same values, so a diagram that loses its
+    // directive is still drawn the right way.
     window.mermaid.initialize({
       startOnLoad: false,
       theme: "base",

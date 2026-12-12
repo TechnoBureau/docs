@@ -118,7 +118,7 @@ Every flowchart in the articles starts with the same two lines:
 
 ````markdown
 ```mermaid
-%%{init: {"theme":"base","look":"classic","fontFamily":"...","layout":"dagre","flowchart":{"curve":"basis"}} }%%
+%%{init: {'theme':'base','look':'classic','fontFamily':'...','layout':'dagre','flowchart':{'curve':'basis'}} }%%
 flowchart TB
     subgraph HOST["Docker Host"]
         A[Docker Daemon<br/>dockerd]
@@ -130,9 +130,9 @@ Five details matter, and all five are enforced by the tooling:
 
 | Detail | Why |
 | --- | --- |
-| `layout: "dagre"` and `curve: "basis"` | The Fern site draws its diagrams with Mermaid 11, whose default layout is Dagre with a smooth bezier curve. Mermaid 12 changed the default to ELK, and ELK draws its own rounded corners and **ignores the `curve` setting entirely** — under ELK, `curve: "step"` and `curve: "basis"` produce byte-for-byte the same output. Naming Dagre and `basis` reproduces Fern's edge geometry exactly. |
-| `look: "classic"` | Mermaid 12's default look is `neo`, which draws each box with a gradient border and a drop shadow. The Fern site draws a flat hairline box, and so does the classic look. Without this, a diagram on the other two platforms has shadows the Fern one does not. |
-| `fontFamily` without quotation marks | A font family with a space needs quotes inside the directive's JSON, which means a backslash in the source. Some platforms strip those backslashes on the way through, and a directive whose JSON no longer parses is discarded whole — no look, no font. Mermaid accepts an unquoted font list, so the names go in bare. |
+| `layout: 'dagre'` and `curve: 'basis'` | The Fern site draws its diagrams with Mermaid 11, whose default layout is Dagre with a smooth bezier curve. Mermaid 12 changed the default to ELK, and ELK draws its own rounded corners and **ignores the `curve` setting entirely** — under ELK, `curve: 'step'` and `curve: 'basis'` produce byte-for-byte the same output. Naming Dagre and `basis` reproduces Fern's edge geometry exactly. |
+| `look: 'classic'` | Mermaid 12's default look is `neo`, which draws each box with a gradient border and a drop shadow. The Fern site draws a flat hairline box, and so does the classic look. Without this, a diagram on the other two platforms has shadows the Fern one does not. |
+| **Single quotation marks, not double** | This is the part that decides whether any of the above reaches the browser at all. A Mermaid directive holds JSON, and JSON wants double quotation marks — but a hosting platform puts the page into a JSON string on its way through, and then every double quotation mark has to be escaped with a backslash. A directive that arrives with `"` is not JSON any more, so Mermaid throws the whole directive away **without a word**: no layout engine, no look, no font, and the diagram falls back to the platform's defaults. On Mermaid 12 that is the ELK layout with rounded corners — exactly the wrong-looking diagram the Documentation.AI site was showing. A single quotation mark needs no escaping, so it arrives as a single quotation mark however many layers the page went through, and Mermaid turns it into a double one before it parses the directive. `node scripts/check-mermaid.mjs` rejects a directive with a double quotation mark in it. |
 | `flowchart`, not `graph` | The legacy `graph` keyword silently ignores per-subgraph `direction` statements, so a diagram cannot describe its own layout. |
 | `subgraph ID["Title"]` | The legacy `subgraph "Title"` form derives the subgraph id from its title, which makes the group unusable in edge statements. The explicit form gives every group a stable id. |
 
@@ -161,6 +161,13 @@ site config loses the same way. `scripts/check-fern-theme.mjs` proves it:
 it renders the Docker diagram a second time with the platform's own
 settings applied *after* ours, and fails if the geometry changed. Only
 the directive survives that.
+
+The same checker also puts the directive through the platform on its way
+to the browser — once with the backslashes still attached and once with
+them stripped — and fails if the diagram loses its curve in either case.
+That is the check that caught the real fault on the Documentation.AI
+site: the directive was written with double quotation marks, the
+platform escaped them, and Mermaid threw the directive away.
 
 **A diagram must not inherit the article's typography.** Mermaid measures
 the label text and reserves a box for it. If the article's line-height

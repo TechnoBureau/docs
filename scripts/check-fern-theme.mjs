@@ -176,7 +176,7 @@ async function main() {
   // replaces Mermaid's whole configuration, so a directive without a look
   // discards the runtime one -- which is why the articles carry it in the
   // directive.
-  const directiveAsksForClassic = /"look"\s*:\s*"classic"/.test(block[1]);
+  const directiveAsksForClassic = /'look'\s*:\s*'classic'/.test(block[1]);
   const runtimeAsksForClassic = /"look"\s*:\s*"classic"/.test(JSON.stringify(runtime));
   if (!directiveAsksForClassic && !runtimeAsksForClassic) {
     problems.push(
@@ -202,8 +202,8 @@ async function main() {
    * rendered a second time with the platform's own settings applied
    * afterwards, which is the case the runtime settings cannot save.
    */
-  const directiveAsksForDagre = /"layout"\s*:\s*"dagre"/.test(block[1]);
-  const directiveAsksForBasis = /"curve"\s*:\s*"basis"/.test(block[1]);
+  const directiveAsksForDagre = /'layout'\s*:\s*'dagre'/.test(block[1]);
+  const directiveAsksForBasis = /'curve'\s*:\s*'basis'/.test(block[1]);
   if (!directiveAsksForDagre) {
     problems.push(
       "the diagram's directive does not ask for the Dagre layout, so a platform that initialises Mermaid in its own bundle draws the diagram with ELK",
@@ -213,6 +213,97 @@ async function main() {
     problems.push(
       "the diagram's directive does not ask for the basis curve, so a platform that initialises Mermaid in its own bundle draws the edges with rounded corners",
     );
+  }
+
+  /*
+   * The directive has to survive the platform on the way to the browser.
+   *
+   * A hosting platform puts the page into a JSON string, which means
+   * every double quotation mark in the directive has to be escaped with
+   * a backslash, and some platforms strip those backslashes on the way
+   * out. A directive written with double marks is then not JSON any
+   * more, and Mermaid throws the whole directive away without a word --
+   * so the diagram falls back to the platform's defaults, which on
+   * Mermaid 12 is the ELK layout with rounded corners.
+   *
+   * This is the whole reason the directive is written with single
+   * quotation marks: they need no escaping, and Mermaid accepts them.
+   */
+  {
+    const directiveLine = block[1].trimStart().split("\n")[0];
+    const settings = directiveLine
+      .replace(/^%%\{init:\s*/, "")
+      .replace(/\s*\}%%\s*$/, "")
+      .trim();
+
+    /*
+     * What arrives in the browser.
+     *
+     * A hosting platform puts the page into a JSON string, and JSON
+     * says a double quotation mark has to be escaped with a backslash.
+     * The platform adds that backslash, and some platforms then strip
+     * it again on the way out. Which of the two happens decides whether
+     * the directive survives.
+     *
+     * A single quotation mark needs no escaping -- JSON leaves it
+     * alone -- so it arrives as a single quotation mark either way, and
+     * Mermaid turns it into a double one before it parses the
+     * directive. So the directive is read the same on every platform.
+     *
+     * A double quotation mark is the other way round: it arrives
+     * without its backslash when the platform strips them, and with its
+     * backslash when the platform does not. In the second case the
+     * directive is not JSON any more and Mermaid throws it away
+     * without a word -- no layout engine, no look, no font -- and the
+     * diagram falls back to the platform's defaults. On Mermaid 12
+     * that is the ELK layout with rounded corners.
+     *
+     * The check below renders the directive the way it arrives with
+     * the backslash still attached, which is the case that has to
+     * work.
+     */
+    const rest = block[1].split("\n").slice(1).join("\n");
+
+    // The two ways a platform can leave the directive on its way out.
+    const deliveries = [
+      [
+        "the platform keeps the backslashes",
+        settings.replace(/"/g, '\\"'),
+      ],
+      [
+        "the platform strips the backslashes",
+        settings.replace(/\\"/g, '"'),
+      ],
+    ];
+
+    for (const [how, delivered] of deliveries) {
+      const hostile = (await import("mermaid")).default;
+      hostile.initialize({
+        startOnLoad: false,
+        theme: "default",
+        securityLevel: "loose",
+        layout: "elk",
+      });
+      const { svg: deliveredSvg } = await hostile.render(
+        `fern-theme-check-delivered-${deliveries.length}`,
+        `%%{init: ${delivered} }%%\n${rest}`,
+      );
+      const deliveredCommands = edgeCommands(deliveredSvg);
+      if (!deliveredCommands[CURVE_COMMAND]) {
+        problems.push(
+          `the directive does not survive the platform on the way to the browser (${how}), ` +
+            "so the diagram is drawn without a bezier curve; write the directive " +
+            "with single quotation marks, which need no escaping",
+        );
+      }
+      if (deliveredCommands.Q) {
+        problems.push(
+          `the directive does not survive the platform on the way to the browser (${how}), ` +
+            "so the diagram is drawn with rounded corners; write the directive " +
+            "with single quotation marks, which need no escaping",
+        );
+      }
+    }
   }
 
   {

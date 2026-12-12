@@ -589,14 +589,14 @@ Rules:
 - Split large or wide diagrams into multiple focused diagrams (for example: overview + detail, or success path + failure path) instead of one dense diagram.
 - Avoid very long single-line labels. Use `<br/>` sparingly, or split content across nodes.
 - Use plain code fences only for actual code, commands, or file trees; do not use ASCII diagrams for system architecture.
-- Write the font names in the init directive bare, with no quotation marks. The directive holds JSON, and a font family with a space needs quotes inside that JSON — which means a backslash in the source. Some platforms strip those backslashes on the way through, and a directive whose JSON no longer parses is discarded whole: no look, no font. Mermaid accepts an unquoted font list, so write the names bare.
+- Write the init directive with **single quotation marks**, never double ones: `%%{init: {'theme':'base','layout':'dagre'} }%%`. The directive holds JSON, and a hosting platform puts the page into a JSON string on its way through — which means every double quotation mark has to be escaped with a backslash. A directive that arrives with `"` is not JSON any more, so Mermaid throws the whole directive away without a word: no layout engine, no look, no font, and the diagram falls back to the platform's defaults. A single quotation mark needs no escaping, so it survives however many layers the page went through, and Mermaid turns it into a double one before it parses the directive. `node scripts/check-mermaid.mjs` rejects a directive that uses double quotation marks.
 - Keep the colours out of the init directive. A directive replaces Mermaid's whole configuration, so a colour written into one is fixed for every reader.
 - Verify Mermaid diagrams render correctly in both GitHub Markdown and the documentation site.
 
 Example of a compact flowchart:
 
 ```mermaid
-%%{init: {"theme":"base","look":"classic","fontFamily":"Plus Jakarta Sans, Inter, system-ui, sans-serif","layout":"dagre","flowchart":{"curve":"basis"}} }%%
+%%{init: {'theme':'base','look':'classic','fontFamily':'Plus Jakarta Sans, Inter, system-ui, sans-serif','layout':'dagre','flowchart':{'curve':'basis'}} }%%
 flowchart TD
     A["User request"] --> B{"Authenticated?"}
     B -->|Yes| C["Process request"]

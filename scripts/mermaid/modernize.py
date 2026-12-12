@@ -39,7 +39,6 @@ Usage
 from __future__ import annotations
 
 import argparse
-import json
 import re
 import sys
 from pathlib import Path
@@ -47,15 +46,6 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent.parent
 
 #: The Fern typeface, so a diagram label matches the body text around it.
-#:
-#: The font names are written without quotation marks. A Mermaid directive
-#: holds JSON, and a font family with a space needs quotes inside that
-#: JSON -- which means backslashes in the source. Some platforms strip
-#: those backslashes on the way through, and a directive whose JSON no
-#: longer parses is discarded whole: no layout engine, no look, no font.
-#:
-#: Mermaid accepts an unquoted font list, so the names go in bare and the
-#: directive survives either way.
 FERN_FONT = "Plus Jakarta Sans, Inter, system-ui, sans-serif"
 
 #: The directive that asks Mermaid for the look and the geometry the Fern
@@ -81,16 +71,38 @@ FERN_FONT = "Plus Jakarta Sans, Inter, system-ui, sans-serif"
 #: The colours stay out of it. A directive replaces Mermaid's whole
 #: configuration, so anything put in it wins over the hosting page, and
 #: colours here would freeze every diagram in one colour mode.
-FERN_DIRECTIVE = "%%{init: " + json.dumps(
-    {
-        "theme": "base",
-        "look": "classic",
-        "fontFamily": FERN_FONT,
-        "layout": "dagre",
-        "flowchart": {"curve": "basis"},
-    },
-    separators=(",", ":"),
-) + " }%%"
+#:
+#: The values are written with single quotation marks, and that is the
+#: point of the whole directive.
+#:
+#: A Mermaid directive holds JSON. JSON wants double quotation marks, and
+#: a directive that sits inside a JSON string -- which is what happens
+#: when a hosting platform serialises a page -- needs every one of those
+#: marks escaped with a backslash. Some platforms then strip the
+#: backslashes on the way through. What is left is a directive whose JSON
+#: no longer parses, and Mermaid throws the whole directive away without
+#: a word: no layout engine, no look, no font, and the diagram falls
+#: back to the platform's defaults -- which is the ELK layout with
+#: rounded corners that the Documentation.AI site was drawing.
+#:
+#: Mermaid accepts single quotation marks and turns them into double
+#: ones before it parses the directive, and single quotation marks need
+#: no escaping inside a JSON string. So the directive written this way
+#: survives the round trip, and the geometry holds on every platform.
+def _directive() -> str:
+    """Build the init directive, with single quotation marks throughout."""
+    settings = (
+        ("theme", "base"),
+        ("look", "classic"),
+        ("fontFamily", FERN_FONT),
+        ("layout", "dagre"),
+    )
+    parts = [f"'{key}':'{value}'" for key, value in settings]
+    parts.append("'flowchart':{'curve':'basis'}")
+    return "%%{init: {" + ",".join(parts) + "} }%%"
+
+
+FERN_DIRECTIVE = _directive()
 
 #: Diagram types that use a layout engine and can therefore be tuned.
 LAYOUT_TYPES = ("graph ", "flowchart ")

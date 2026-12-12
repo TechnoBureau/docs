@@ -94,14 +94,14 @@ function checkDirective(block, file, index) {
   if (!trimmed.startsWith("%%{init:")) {
     return { file, index, message: "missing the %%{init: ...}%% directive" };
   }
-  if (/"themeVariables"/.test(block)) {
+  if (/'themeVariables'/.test(block)) {
     return {
       file,
       index,
       message: "the init directive carries themeVariables, which freezes the diagram in one colour mode",
     };
   }
-  if (/"defaultRenderer"/.test(block)) {
+  if (/'defaultRenderer'/.test(block)) {
     return {
       file,
       index,
@@ -109,7 +109,7 @@ function checkDirective(block, file, index) {
         "the init directive carries defaultRenderer, which Mermaid 12 removed; use the top-level layout key",
     };
   }
-  if (!/"layout"\s*:\s*"dagre"/.test(block)) {
+  if (!/'layout'\s*:\s*'dagre'/.test(block)) {
     return {
       file,
       index,
@@ -117,7 +117,7 @@ function checkDirective(block, file, index) {
         'the init directive does not ask for the "dagre" layout, so the diagram is drawn with ELK, which rounds its corners and does not match the Fern site',
     };
   }
-  if (!/"curve"\s*:\s*"basis"/.test(block)) {
+  if (!/'curve'\s*:\s*'basis'/.test(block)) {
     return {
       file,
       index,
@@ -125,7 +125,7 @@ function checkDirective(block, file, index) {
         'the init directive does not ask for the "basis" curve, so the edges are not drawn the way the Fern site draws them',
     };
   }
-  if (!/"look"\s*:\s*"classic"/.test(block)) {
+  if (!/'look'\s*:\s*'classic'/.test(block)) {
     return {
       file,
       index,
@@ -135,52 +135,108 @@ function checkDirective(block, file, index) {
   }
 
   /*
-   * The directive has to survive a platform that strips backslashes.
+   * The directive has to survive the platform on the way to the browser.
    *
-   * A Mermaid directive holds JSON. A font family with a space needs
-   * quotes inside that JSON, which means backslashes in the source.
-   * Some platforms strip those backslashes on the way through, and a
-   * directive whose JSON no longer parses is discarded whole: no layout
+   * A Mermaid directive holds JSON. A hosting platform puts the page
+   * into a JSON string on its way through, and every double quotation
+   * mark in that JSON has to be escaped with a backslash. Some
+   * platforms then strip those backslashes on the way out.
+   *
+   * What is left is a directive whose JSON no longer parses, and
+   * Mermaid throws the whole directive away without a word: no layout
    * engine, no look, no font -- and the diagram falls back to whatever
-   * the platform defaults to.
+   * the platform defaults to. On Mermaid 12 that is the ELK layout with
+   * rounded corners, which is the difference the Documentation.AI site
+   * was showing.
    *
-   * So the directive must not rely on an escape to survive.
+   * So the directive is written with single quotation marks. Mermaid
+   * turns them into double ones before it parses them, and single
+   * quotation marks need no escaping inside a JSON string, so the
+   * directive survives the round trip.
    */
   const directive = block.trimStart().split("\n")[0];
-  const json = directive
+  const body = directive
     .replace(/^%%\{init:\s*/, "")
     .replace(/\s*\}%%\s*$/, "")
     .trim();
+
+  if (/"/.test(body)) {
+    return {
+      file,
+      index,
+      message:
+        "the init directive uses double quotation marks, which a platform has to escape " +
+        "with backslashes; a platform that strips them throws the whole directive away. " +
+        "Use single quotation marks instead",
+    };
+  }
+  if (!/'/.test(body)) {
+    return {
+      file,
+      index,
+      message: "the init directive holds no quoted values at all",
+    };
+  }
+
+  // Mermaid turns the single marks into double ones, and then parses
+  // the result. This is what Mermaid does, so this is what has to work.
   let parsed = null;
   try {
-    parsed = JSON.parse(json);
+    parsed = JSON.parse(body.replace(/'/g, '"'));
   } catch (error) {
     return {
       file,
       index,
-      message: `the init directive is not valid JSON: ${error.message}`,
+      message: `the init directive does not parse: ${error.message}`,
     };
   }
 
-  // And it must still be valid once the backslashes are gone.
-  const stripped = json.replace(/\\"/g, '"');
+  if (!parsed || typeof parsed !== "object") {
+    return {
+      file,
+      index,
+      message: "the init directive does not hold a set of settings",
+    };
+  }
+
+  /*
+   * And it must still hold the same settings once the platform has
+   * been through it. A platform that strips backslashes leaves a
+   * single-quoted directive exactly as it was, so the settings are
+   * still there; a directive that used double marks would not be.
+   */
+  const stripped = body.replace(/\\"/g, '"');
+  let afterStripping = null;
   try {
-    JSON.parse(stripped);
+    afterStripping = JSON.parse(stripped.replace(/'/g, '"'));
   } catch (error) {
     return {
       file,
       index,
       message:
-        "the init directive stops being valid JSON when a platform strips its backslashes, " +
-        "so the platform throws the whole directive away; write the font names without quotes",
+        "the init directive stops being valid once a platform strips its backslashes, " +
+        "so the platform throws the whole directive away",
     };
   }
 
-  if (parsed && typeof parsed.fontFamily === "string" && parsed.fontFamily.includes('"')) {
+  for (const key of ["theme", "look", "fontFamily", "layout"]) {
+    if (parsed[key] !== afterStripping[key]) {
+      return {
+        file,
+        index,
+        message: `the init directive loses the "${key}" setting when a platform strips its backslashes`,
+      };
+    }
+  }
+  if (
+    !afterStripping.flowchart ||
+    afterStripping.flowchart.curve !== "basis"
+  ) {
     return {
       file,
       index,
-      message: "the init directive quotes a font name, which needs an escape to survive",
+      message:
+        'the init directive loses the "basis" curve when a platform strips its backslashes',
     };
   }
 

@@ -1,13 +1,15 @@
 ---
-title: "Introduction About Terraform"
-description: "Terraform is an open-source Infrastructure as Code(IaC) tool developed by HashiCorp. It is used to define and provision the complete infrastructure using an easy-to-learn declarative language."
+title: Introduction About Terraform
+description: >-
+  Terraform is an open-source Infrastructure as Code(IaC) tool developed by
+  HashiCorp. It is used to define and provision the complete infrastructure
+  using an easy-to-learn declarative language.
 author: Ganapathi Chidambaram
 keywords:
   - Terraform
   - Terraform Basics
   - Terraform Tutorial
 ---
-
 ## Introduction
 
 Terraform is an open-source Infrastructure as Code (IaC) tool developed by HashiCorp. It is used to define and provision the complete infrastructure using an easy-to-learn declarative language.
@@ -48,8 +50,13 @@ It is an infrastructure provisioning tool where you can store your cloud infrast
 
 ### Terraform Architecture
 
-```mermaid
-%%{init: {"theme":"base","look":"classic","fontFamily":"Plus Jakarta Sans, Inter, system-ui, sans-serif","flowchart":{"defaultRenderer":"elk"}} }%%
+```mermaid wrap="true"
+%%{init: {
+  "layout": "elk",
+  "flowchart": {
+    "curve": "step"
+  }
+}}%%
 flowchart TB
     subgraph user_layer["User Layer"]
         A[Terraform CLI]
@@ -115,10 +122,11 @@ flowchart TB
 Terraform core uses two input sources to do its job:
 
 <Steps>
-  <Step title="Terraform Configuration" icon="code" titleType="p">
+  <Step title="Terraform Configuration" icon="code" title-type="p">
     You define what needs to be created or provisioned in `.tf` files.
   </Step>
-  <Step title="State File" icon="database" titleType="p">
+
+  <Step title="State File" icon="database" title-type="p">
     Terraform keeps an up‑to‑date state of the current infrastructure.
   </Step>
 </Steps>
@@ -151,27 +159,27 @@ sequenceDiagram
 
 ### Core Concepts Overview
 
-<ParamField path="provider" param-type="string" required="true" deprecated="false">
+<ParamField path="provider" param-type="string" required="true" deprecated="false" show-location="true">
   Plugin that interacts with cloud provider APIs (AWS, Azure, GCP, etc.) to manage resources.
 </ParamField>
 
-<ParamField path="resource" param-type="string" required="true" deprecated="false">
+<ParamField path="resource" param-type="string" required="true" deprecated="false" show-location="true">
   Block defining one or more infrastructure objects (EC2 instances, VPCs, storage buckets).
 </ParamField>
 
-<ParamField path="data_source" param-type="string" required="false" deprecated="false">
+<ParamField path="data_source" param-type="string" required="false" deprecated="false" show-location="true">
   Read-only reference to existing infrastructure objects managed outside Terraform.
 </ParamField>
 
-<ParamField path="state" param-type="file" required="true" deprecated="false">
+<ParamField path="state" param-type="file" required="true" deprecated="false" show-location="true">
   JSON file (terraform.tfstate) storing cached information about managed infrastructure.
 </ParamField>
 
-<ParamField path="module" param-type="string" required="false" deprecated="false">
+<ParamField path="module" param-type="string" required="false" deprecated="false" show-location="true">
   Directory containing reusable Terraform templates and configurations.
 </ParamField>
 
-<ParamField path="variable" param-type="string" required="false" deprecated="false">
+<ParamField path="variable" param-type="string" required="false" deprecated="false" show-location="true">
   Input parameter for customizing module behavior ( Input, Local, Output types).
 </ParamField>
 
@@ -430,12 +438,9 @@ at the top-level module, Terraform will assign actual values to a
 variable using several sources:
 
 - -var command-line option
-
 - .tfvar files, using command-line options or scanning for well-known
   files/locations
-
 - Environment variables starting with **TF\_VAR\_**
-
 - The variable's default value, if present
 
 As for variables defined in nested or external modules, any variable
@@ -497,8 +502,8 @@ module "service2" {
 ```
 
 Here, the local variable vpc\_id receives the value of an output
-variable from the *network* module. Later, we pass this value as an
-argument to both *service1* and *service2* modules.
+variable from the _network_ module. Later, we pass this value as an
+argument to both _service1_ and _service2_ modules.
 
 ### Workspaces
 
@@ -511,7 +516,7 @@ optionally supplying an existing state file as a parameter.
 **We can use workspaces pretty much as we'd use branches in a regular
 VCS**. For instance, we can have one workspace for each target
 environment - DEV, QA, PROD - and, by switching workspaces, we can
-*terraform apply* changes as we add new resources.
+_terraform apply_ changes as we add new resources.
 
 Given the way this works, workspaces are an excellent choice to manage
 multiple versions - or "incarnations" if you like - of the same set of
@@ -521,7 +526,7 @@ ensure that all environments look the same.
 
 In some scenarios, it may be convenient to disable the creation of some
 resources based on the particular workspace we're targeting. For those
-occasions, we can use the *terraform.workspace* predefined variable.
+occasions, we can use the _terraform.workspace_ predefined variable.
 This variable contains the name of the current workspace, and we can use
 it as any other in expressions.
 
@@ -540,7 +545,7 @@ flowchart LR
 ```
 
 <Steps>
-  <Step title="terraform init" icon="download" titleType="h3">
+  <Step title="terraform init" icon="download" title-type="h3">
     Initializes the working directory containing Terraform configuration files.
 
     ```bash
@@ -560,7 +565,7 @@ flowchart LR
     </Callout>
   </Step>
 
-  <Step title="terraform plan" icon="file-text" titleType="h3">
+  <Step title="terraform plan" icon="file-text" title-type="h3">
     Creates an execution plan showing what actions Terraform will perform.
 
     ```bash
@@ -585,7 +590,7 @@ flowchart LR
     </Callout>
   </Step>
 
-  <Step title="terraform apply" icon="check" titleType="h3">
+  <Step title="terraform apply" icon="check" title-type="h3">
     Executes the planned changes to create, update, or delete infrastructure resources.
 
     ```bash
@@ -612,7 +617,7 @@ flowchart LR
     </Callout>
   </Step>
 
-  <Step title="terraform destroy" icon="trash" titleType="h3">
+  <Step title="terraform destroy" icon="trash" title-type="h3">
     Removes all infrastructure resources managed by the current state file.
 
     ```bash
@@ -676,7 +681,7 @@ required provider the local provider, in our case.
 
 ### terraform plan
 
-we use the *plan* command to verify what actions Terraform will perform
+we use the _plan_ command to verify what actions Terraform will perform
 to create our resources. This step works pretty much as the "dry run"
 feature available in other build systems, such as GNU's make tool:
 
@@ -706,7 +711,7 @@ default values.
 
 ### terraform apply
 
-We can now proceed to actual resource creation using the *apply*
+We can now proceed to actual resource creation using the _apply_
 command:
 
 ```bash

@@ -51,29 +51,29 @@ It is an infrastructure provisioning tool where you can store your cloud infrast
 ### Terraform Architecture
 
 ```mermaid
-%%{init: {"layout": "elk","flowchart": {"curve": "linear"}}}%%
-graph TB
-    subgraph "User Layer"
+%%{init: {'theme':'base','look':'classic','fontFamily':'Plus Jakarta Sans, Inter, system-ui, sans-serif','layout':'dagre','flowchart':{'curve':'basis'}} }%%
+flowchart TB
+    subgraph user_layer["User Layer"]
         A[Terraform CLI]
         B[Configuration Files<br/>.tf files]
         C[State File<br/>terraform.tfstate]
     end
 
-    subgraph "Terraform Core"
+    subgraph terraform_core["Terraform Core"]
         D[Init]
         E[Plan]
         F[Apply]
         G[Destroy]
     end
 
-    subgraph "Providers"
+    subgraph providers["Providers"]
         H[AWS Provider]
         I[Azure Provider]
         J[GCP Provider]
         K[Kubernetes Provider]
     end
 
-    subgraph "Infrastructure"
+    subgraph infrastructure["Infrastructure"]
         L[EC2 Instances]
         M[VPC Networks]
         N[Storage Buckets]

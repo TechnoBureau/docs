@@ -53,34 +53,47 @@ It is an infrastructure provisioning tool where you can store your cloud infrast
 ```mermaid
 %%{init: {"layout": "elk","flowchart": {"curve": "step"}}}%%
 graph TB
-    subgraph User["User Layer"]
-        CLI["Terraform CLI"] --> Config["Configuration Files<br/>.tf files"]
-        Config --> State["State File<br/>terraform.tfstate"]
+    subgraph "User Layer"
+        A[Terraform CLI]
+        B[Configuration Files<br/>.tf files]
+        C[State File<br/>terraform.tfstate]
     end
 
-    subgraph Core["Terraform Core"]
-        Init --> Plan --> Apply --> Destroy
+    subgraph "Terraform Core"
+        D[Init]
+        E[Plan]
+        F[Apply]
+        G[Destroy]
     end
 
-    subgraph Prov["Providers"]
-        AWS["AWS Provider"]
-        Azure["Azure Provider"]
-        GCP["GCP Provider"]
-        K8s["Kubernetes Provider"]
+    subgraph "Providers"
+        H[AWS Provider]
+        I[Azure Provider]
+        J[GCP Provider]
+        K[Kubernetes Provider]
     end
 
-    subgraph Infra["Infrastructure"]
-        EC2["EC2 Instances"]
-        VPC["VPC Networks"]
-        S3["Storage Buckets"]
-        K8sC["K8s Clusters"]
+    subgraph "Infrastructure"
+        L[EC2 Instances]
+        M[VPC Networks]
+        N[Storage Buckets]
+        O[K8s Clusters]
     end
 
-    State --> Init
-    Destroy --> AWS & Azure & GCP & K8s
-    AWS --> EC2 & VPC
-    Azure --> S3
-    K8s --> K8sC
+    A --> B
+    B --> C
+    C --> D
+    D --> E
+    E --> F
+    F --> G
+    D --> H
+    D --> I
+    D --> J
+    D --> K
+    H --> L
+    H --> M
+    I --> N
+    K --> O
 ```
 
 ## Installation of Terraform
